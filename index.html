@@ -106,6 +106,19 @@ dialog{color:var(--ink);background:var(--bg);border:1px solid var(--line);border
 @media(max-width:780px){.wire{grid-template-columns:70px minmax(0,1fr) 70px;gap:7px}.wireNode small{font-size:.72rem;overflow-wrap:anywhere}.wireNode{font-size:.78rem;min-width:0}.wireLines .packet{font-size:.76rem;margin-block:5px}.wireLines span{min-width:0;overflow-wrap:anywhere}.methodRow summary{grid-template-columns:98px 1fr 17px;padding:13px;gap:8px}.methodRow summary span{grid-column:1/3}.methodRow summary svg{grid-area:1/3}.studyTable :is(th,td){padding:11px 10px}#icmp th:first-child{width:94px}.chapterBlock .labbox{padding:15px 12px}.sequence{padding-inline:0}.stems{margin-inline:16px}.sequenceHead b{gap:6px}.duo>div{flex-basis:100%}.topicNav{gap:3px 15px}.topicNav a{font-size:.862rem}#scoreDemo :is(th,td){padding:9px 5px;font-size:.8rem}#scoreDemo table{table-layout:auto}.methodPicker,.targetMode{width:100%}.targetMode .segments{gap:5px}.targetMode .segments button{padding:8px}.methodContent{padding-inline:14px}}
 @media(max-width:480px){.wire{grid-template-columns:1fr 1fr;gap:14px}.wireLines{grid-column:1/-1;grid-row:2}.wireNode:last-child{grid-area:1/2}.wireNode small{font-size:.81rem}.wireNode{font-size:.88rem}.wireLines .packet{min-height:45px}.sequenceHead{font-size:.84rem}#scoreDemo table{table-layout:fixed}#scoreDemo th{font-size:.74rem}#scoreDemo th:first-child{width:25%}#scoreDemo .between b,#scoreDemo .between strong{font-size:.8rem}.methodRow summary{font-size:.86rem}.methodRow summary code{font-size:.78rem}.readSteps li{padding-left:33px}.fieldline>div{padding:11px}.labctrl{align-items:flex-start}}
 
+/* Quick reference: scoped search plus copyable, complete command examples. */
+dialog.reference{width:min(820px,94vw)}
+.reference .modalhead{margin-bottom:8px}.refintro{font-size:.91rem;line-height:1.5;margin-bottom:15px;color:var(--muted)}
+.refcontrols{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,33%);gap:10px;align-items:stretch}
+.refcontrols .searchfield{min-width:0}.refcontrols .searchfield input{min-width:0}.refselect{width:100%;height:100%}.refselect select{height:100%;min-height:42px;color:var(--ink);border-color:var(--line);font-size:.87rem;font-weight:560}
+.refmeta{font-size:.82rem;color:var(--muted);margin-top:12px;font-weight:520}.reference #results{margin-top:5px;padding:3px 4px 5px}.reference .refgroup{margin:0 0 18px}
+.refgroup .refheading{gap:8px;font-size:.99rem;padding:13px 0 9px;position:sticky;top:0;background:var(--bg);z-index:1;border-bottom:1px solid var(--line)}.refheading small{margin-left:auto;font-size:.77rem;color:var(--muted);font-weight:520}
+.refentry{display:grid;grid-template-columns:minmax(130px,35%) minmax(0,1fr);gap:7px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.refflag{display:flex;align-items:center;gap:4px;min-width:0}.refentry code{overflow-wrap:anywhere;max-width:100%}.refpurpose{font-size:.9rem;line-height:1.46;color:var(--text)}
+.refflag button{width:30px;height:30px;color:var(--muted)}.refexample{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;background:var(--input);padding:4px 5px 4px 11px}
+.refexample code{color:var(--text);background:transparent;font-size:.82rem;padding:0;line-height:1.5;white-space:pre-wrap}
+.refexample button{height:30px;width:30px;color:var(--accent)}
+@media(max-width:680px){.refcontrols{grid-template-columns:1fr;gap:7px}.reference{max-height:89dvh}.refintro{font-size:.82rem;margin-bottom:10px}.refentry{grid-template-columns:1fr;gap:5px;padding:10px 0}.refgroup .refheading{font-size:.93rem}.refpurpose{font-size:.86rem}.refexample code{font-size:.78rem}.refmeta{margin-top:8px}}
 </style>
 <script>try{if(localStorage.getItem('allsafe.nmap.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 </head>
@@ -217,7 +230,7 @@ const lessons=[
  ['Read the evidence','Two ports accepted a connection attempt. Port 443 responded too, but no application was listening there. The service names come from a port lookup in this example. A version scan can check whether the application matches the label.'],
  ['Know your network','A network segment links devices on the same local medium, such as an Ethernet switch. A subnet groups IP addresses by a common prefix. These boundaries often coincide, but they describe different layers.','The scanner can ask for a local IPv4 neighbor’s hardware address with ARP. To reach a remote subnet, it sends the frame to its gateway. Routers do not forward the original ARP broadcast.'],
  ['Keep a record','Write down the authorized range, the time, the scanner’s location and the command. Use <code>-oN lab.txt</code> for a readable report or <code>-oX lab.xml</code> for structured results. Two vantage points can legitimately produce different port states.']],
- flags:[['-h','Show the built-in option summary.'],['-oN lab.txt','Save normal output in a text file.'],['-oX lab.xml','Save structured output as XML.'],['-oA lab','Write normal, XML and grepable output with the same base name.']],
+ flags:[["-h","Display the built-in Nmap option summary.","nmap -h"],["-oN lab.txt","Save human-readable scan output in a text file.","nmap -sT -p 22,80 -oN lab.txt 10.200.6.15"],["-oX lab.xml","Save scan results as XML for processing by other tools.","nmap -sT -p 22,80 -oX lab.xml 10.200.6.15"],["-oA lab","Save normal, XML and grepable output using the same base filename.","nmap -sT -p 22,80 -oA lab 10.200.6.15"]],
  ref:'nmap-phases', source:'The phases of an Nmap scan'
 },
 {
@@ -233,7 +246,7 @@ const lessons=[
  ['Four ways to specify targets',[['Single host or list','Separate addresses with spaces, as in <code>10.200.6.15 10.200.6.20</code>. A hostname may require a forward lookup.'],['Inclusive range','<code>10.200.6.15-20</code> covers six addresses. A range in another octet can expand the list further.'],['CIDR block','<code>10.200.6.0/24</code> expands to 256 addresses, including .0 and .255. This counts addresses, not live devices.'],['Input file','<code>nmap -sL -n -iL hosts.txt</code> reads a whitespace-separated list. Use one entry per line to simplify review.']]],
  ['Why the prefix matters','IPv4 has 32 bits. A <code>/24</code> prefix fixes 24 of them and leaves eight variable bits, giving 2⁸ = 256 addresses. Its mask is 255.255.255.0. A <code>/16</code> fixes 16 bits and leaves 65,536 addresses, with mask 255.255.0.0.'],
  ['Compare with the authorization','An address inside a CIDR block may still be outside the engagement. Use <code>--exclude 10.200.6.1</code> for a specific exception or <code>--excludefile exceptions.txt</code> for a reviewed list. Verify the expanded list again.']],
- flags:[['-sL','List expanded targets without probing them.'],['-iL hosts.txt','Read target expressions from a file.'],['--exclude 10.200.6.1','Omit an address from a range.'],['--excludefile exceptions.txt','Read exclusions from a file.']],
+ flags:[["IP list","List individual target addresses separated by spaces.","nmap -sL -n 10.200.6.15 10.200.6.20"],["IP range","Expand an inclusive address range. This example lists six addresses.","nmap -sL -n 10.11.12.15-20"],["CIDR block","Expand a subnet. A /24 contains 256 addresses.","nmap -sL -n 10.200.6.0/24"],["-sL","List target addresses without probing them. Add -n for numeric addresses only.","nmap -sL -n 10.200.6.14-17"],["-iL hosts.txt","Read targets from a prepared text file. Put one target or range per line.","nmap -sL -n -iL hosts.txt"],["--exclude 10.200.6.1","Omit the specified address from the selected range.","nmap -sL -n --exclude 10.200.6.1 10.200.6.0/24"],["--excludefile exceptions.txt","Read excluded targets from a prepared file.","nmap -sL -n --excludefile exceptions.txt 10.200.6.0/24"]],
  ref:'man-target-specification',source:'Target specification'
 },
 {
@@ -248,7 +261,7 @@ const lessons=[
  sections:[
  ['Use transport-layer replies','A privileged <code>-PS80,443</code> sends SYN probes. An open port can answer SYN/ACK and a closed one can return RST. Both support a host-up finding. A raw <code>-PA80</code> sends an ACK outside an established connection, which can trigger a reset.','With <code>-PU40125</code>, a closed UDP port may send ICMP destination unreachable, type 3 code 3. An open UDP service can ignore a request it does not recognize. Probe loss and filtering also produce silence.'],
  ],
- flags:[['-sn','Run discovery without a port scan.'],['-Pn','Treat targets as up for subsequent scanning.'],['-PR','Use ARP discovery on local IPv4 Ethernet.'],['-PE','Send an ICMPv4 echo request.'],['-PP','Send an ICMPv4 timestamp request.'],['-PM','Send a legacy IPv4 address-mask request.'],['-PS80,443','Use TCP SYN discovery on the listed ports.'],['-PA80','Request TCP ACK discovery on port 80.'],['-PU40125','Use a UDP probe for host discovery.']],
+ flags:[["-sn","Perform host discovery without a port scan.","nmap -sn -n 10.200.6.14-17"],["-PR","Use ARP discovery on the local IPv4 link. An ARP reply provides evidence of a responsive neighbor.","sudo nmap -sn -n -PR 10.200.6.0/24"],["-PE","Send ICMP Echo Request (type 8). A type 0 reply supports a host-up finding.","sudo nmap -sn -n -PE 10.200.6.14-17"],["-PP","Send ICMP timestamp requests (type 13). Type 14 is the corresponding reply.","sudo nmap -sn -n -PP 10.200.6.14-17"],["-PM","Send the legacy ICMP address-mask request (type 17). Modern hosts may ignore it.","sudo nmap -sn -n -PM 10.200.6.14-17"],["-PS80,443","Send TCP SYN discovery probes to the specified ports. SYN/ACK or RST can indicate reachability.","sudo nmap -sn -n -PS80,443 10.200.6.14-17"],["-PA80","Send a TCP ACK discovery probe. A reset can indicate that the host is reachable.","sudo nmap -sn -n -PA80 10.200.6.14-17"],["-PU40125","Send a UDP discovery probe. ICMP type 3/code 3 can establish that the target responded.","sudo nmap -sn -n -PU40125 10.200.6.14-17"]],
  ref:'man-host-discovery',source:'Host discovery'
 },
 {
@@ -264,7 +277,7 @@ const lessons=[
  ['Choose a resolution policy',[['Default','In a normal discovery scan, Nmap attempts reverse lookups for hosts it finds up. A missing PTR leaves the address visible without a name.'],['-R','Request reverse lookups for every target address, including targets with no discovery response.'],['-n','Disable reverse lookups. This reduces DNS traffic and helps isolate scan time from resolver delays. A hostname supplied as input can still require forward DNS.']]],
  ['Find the right resolver','Private IPs commonly have names only in internal DNS. Use an approved resolver with <code>--dns-servers 10.200.6.53</code>. A DNS question travels to the resolver, which can log the query even during a list scan.'],
  ['Separate three observations','A PTR record tells you what the reverse zone publishes. A probe reply shows reachability. A listening service provides separate evidence of a role. Record all three separately if they disagree.']],
- flags:[['-n','Skip reverse-DNS resolution.'],['-R','Attempt reverse DNS for every target address.'],['--dns-servers 10.200.6.53','Query a specified lab DNS server.']],
+ flags:[["-n","Skip reverse-DNS lookups. Numeric target inputs require no forward resolution.","nmap -sn -n 10.200.6.14-17"],["-R","Attempt reverse DNS for all targets, including those not found up.","nmap -sn -R 10.200.6.14-17"],["--dns-servers 10.200.6.53","Use the specified authorized DNS resolver.","nmap -sn -R --dns-servers 10.200.6.53 10.200.6.15"]],
  ref:'man-host-discovery',source:'DNS resolution options'
 },
 {
@@ -291,7 +304,7 @@ const lessons=[
  'Consider ten probes to one authorized lab machine, ignoring replies, retransmissions and setup time. The minimum intervals alone amount to nine gaps. With T0 those gaps take 45 minutes, with T1 they take 135 seconds, and with T2 they take 3.6 seconds. T3–T5 adapt their rate, so the template name by itself does not predict elapsed scan time.',
  'Compare <code>nmap -sT -T3 -p 22,80,443 10.200.6.15</code> with <code>nmap -sT -T4 -p 22,80,443 10.200.6.15</code> on the same approved lab target. The test covers the same ports. Compare the elapsed time, the reported states and any retries. Faster completion is useful only when the evidence remains sufficient.',
  'Fine-grained controls can override template settings. <code>--max-rate 10</code> sets a global average ceiling of ten discovery or port-scan probes per second, while <code>--scan-delay 1s</code> requests at least one second between probes to each host. <code>--max-parallelism 5</code> limits outstanding probes per host group. <code>--max-retries 3</code> caps retransmissions. Choose values that fit the authorized test and the target’s capacity. If the target is slow or overloaded, reduce the load and compare results against the normal template.']],
- flags:[['-sS','Send a TCP SYN and classify the response.'],['-sT','Use the operating system’s TCP connect call.'],['-sU','Scan UDP ports.'],['-sA','Classify filtering with a TCP ACK scan.'],['-p 22,80,443','Choose a list or range of ports.'],['-p-','Check ports 1 to 65,535.'],['-F','Select the most common 100 ports per protocol.'],['--top-ports 10','Choose the ten most frequent ports.'],['-r','Scan ports in ascending order.'],['--reason','Show why each state was assigned.'],['-T0','Paranoid: very long probe intervals.'],['-T1','Sneaky: long probe intervals.'],['-T2','Polite: lower-load serial probing.'],['-T3','Normal: adaptive timing (default).'],['-T4','Aggressive: shorter timeouts for reliable networks.'],['-T5','Insane: shortest timeouts and fewer retries.'],['--scan-delay 1s','Set the minimum delay between probes to one host.'],['--max-retries 3','Cap port-scan probe retransmissions.'],['--max-rate 10','Cap discovery and port-scan packet rate.'],['--max-parallelism 5','Limit outstanding probes per host group.']],
+ flags:[["-sS","TCP SYN scan. SYN/ACK → open; RST → closed; silence after retries → filtered.","sudo nmap -sS -p 22,80,443 10.200.6.15"],["-sT","TCP connect scan. Uses the operating system to establish a TCP connection.","nmap -sT -p 22,80,443 10.200.6.15"],["-sU","UDP scan. UDP reply → open; ICMP port unreachable → closed; silence → open|filtered.","sudo nmap -sU -p 53 10.200.6.15"],["-sA","TCP ACK scan. RST → unfiltered; silence after retries → filtered. Does not establish open ports.","sudo nmap -sA -p 80,443 10.200.6.15"],["-p 22,80,443","Scan only the specified port list.","nmap -sT -p 22,80,443 10.200.6.15"],["-p 1-1024","Scan the inclusive port range.","nmap -sT -p 1-1024 10.200.6.15"],["-p-","Scan ports 1 through 65,535 for the selected transport protocol.","nmap -sT -p- 10.200.6.15"],["-F","Scan the 100 most common ports per selected protocol.","nmap -sT -F 10.200.6.15"],["--top-ports 10","Scan the ten most common ports per selected protocol.","nmap -sT --top-ports 10 10.200.6.15"],["-r","Scan ports in ascending order.","nmap -sT -r -p 22,80,443 10.200.6.15"],["--reason","Display the evidence behind host and port states.","nmap -sT --reason -p 22,80,443 10.200.6.15"],["-T0","Paranoid · 5-minute minimum probe interval, one outstanding probe.","nmap -sT -T0 -p 22,80,443 10.200.6.15"],["-T1","Sneaky · 15-second minimum probe interval, one outstanding probe.","nmap -sT -T1 -p 22,80,443 10.200.6.15"],["-T2","Polite · 400 ms minimum interval, one outstanding probe.","nmap -sT -T2 -p 22,80,443 10.200.6.15"],["-T3","Normal (default) · adaptive timing; suitable when conditions are unknown.","nmap -sT -T3 -p 22,80,443 10.200.6.15"],["-T4","Aggressive · shorter timeouts and up to six retransmissions; suited to reliable networks.","nmap -sT -T4 -p 22,80,443 10.200.6.15"],["-T5","Insane · very short timeouts and two retransmissions; may miss delayed replies.","nmap -sT -T5 -p 22,80,443 10.200.6.15"],["--scan-delay 1s","Set a minimum interval between probes sent to the same host.","nmap -sT -p 22,80,443 --scan-delay 1s 10.200.6.15"],["--max-retries 3","Limit retransmissions of a port-scan probe to three.","nmap -sT -p 22,80,443 --max-retries 3 10.200.6.15"],["--max-rate 10","Limit the global average discovery and port-scan rate to ten packets per second.","nmap -sT -p 22,80,443 --max-rate 10 10.200.6.15"],["--max-parallelism 5","Limit outstanding probes per host group to five.","nmap -sT -p 22,80,443 --max-parallelism 5 10.200.6.15"]],
  ref:'man-port-scanning-techniques',source:'Port scanning techniques',extra:[['man-port-scanning-basics','Port states'],['man-port-specification','Port selection'],['man-performance','Timing and performance'],['performance-timing-templates','Timing template settings']]
 },
 {
@@ -304,7 +317,7 @@ const lessons=[
  out:'Nmap scan report for 10.200.6.17\nHost is up (0.0040s latency).\n\nPORT    STATE  SERVICE  VERSION\n80/tcp  open   ssh      OpenSSH 9.6p1\n\nService detection performed.',
  lab:'From a port to a product',hint:'Compare a port-based guess with a protocol reply and a reply that hides the product version.',
  sections:[],
- flags:[['-sV','Probe services and identify versions where possible.'],['--version-light','Use service probe intensity 2.'],['--version-intensity 7','Set version probe intensity from 0 to 9.'],['--version-all','Use service probe intensity 9.']],
+ flags:[["-sV","Probe the service to identify the application and its version where possible. A port number alone does not identify its service.","nmap -sV -p 80 10.200.6.17"]],
  ref:'man-version-detection',source:'Service and version detection'
 },
 {
@@ -317,7 +330,7 @@ const lessons=[
  out:'PORT     STATE    SERVICE\n22/tcp   open     ssh\n80/tcp   open     http\n443/tcp  closed   https\n\nDevice type: general purpose\nRunning: Linux 5.X\nOS details: Linux 5.4 - 5.15',
  lab:'Compare fingerprint quality',hint:'Change which packets reach the scanner. Observe how much of the fingerprint is still available.',
  sections:[],
- flags:[['-O','Request TCP/IP stack fingerprinting.'],['--osscan-limit','Restrict OS tests to promising candidates.'],['--osscan-guess','Allow less certain OS guesses.']],
+ flags:[["-O","Use TCP/IP stack fingerprints to estimate the operating system. Raw-packet privileges are normally required.","sudo nmap -O -p 22,80,443 10.200.6.15"],["--osscan-limit","With -O, skip OS detection for targets without promising port evidence.","sudo nmap -O --osscan-limit -p 22,443 10.200.6.15"]],
  ref:'man-os-detection',source:'Remote OS detection'
 },
 {
@@ -333,7 +346,7 @@ const lessons=[
  ['Read a route in the right order','A classic traceroute starts at TTL 1 and increases it until a probe reaches the destination. Nmap works back from a higher TTL and can reuse shared portions of a path across targets. It displays the results in hop order.'],
  ['Why a hop can be missing','An intermediate router may forward traffic but suppress or rate-limit ICMP replies. A later response proves that some traffic got through. A gap does not locate a broken link by itself.'],
  ],
- flags:[['--traceroute','Trace hops toward responsive targets.'],['-sn --traceroute','Request discovery and route tracing without a port scan.']],
+ flags:[["--traceroute","Trace the route toward a responsive target. The results list responding hops and round-trip times.","sudo nmap -sS -p 80 --traceroute 10.200.6.15"],["-sn --traceroute","Request discovery and route tracing without a port scan.","sudo nmap -sn -n --traceroute 10.200.6.15"]],
  ref:'man-host-discovery',source:'Nmap traceroute behavior'
 },
 {
@@ -348,7 +361,7 @@ const lessons=[
  sections:[
  ['Read before you run','Start locally with <code>nmap --script-help http-title</code>. Check purpose, categories, required arguments, expected network traffic and possible side effects. Inspect the script source if you need more detail. NSE scripts run with the privileges of Nmap and are not sandboxed.'],
  ],
- flags:[['--script-help http-title','Read a script’s local documentation.'],['--script http-title','Retrieve the title from an HTTP service.'],['--script ssl-cert','Read a presented TLS certificate.'],['--script ssh-hostkey','Display SSH host key information.'],['-sC','Run the default script set. Review its scope first.'],['-A','Request OS and version detection, default scripts and traceroute.']],
+ flags:[["--script-help http-title","Display a script’s documentation locally without scanning a target.","nmap --script-help http-title"],["--script http-title","Retrieve a page title from an HTTP service.","nmap -p 80 --script http-title 10.200.6.15"],["--script ssl-cert","Retrieve certificate information from a TLS service.","nmap -p 443 --script ssl-cert 10.200.6.20"],["--script ssh-hostkey","Retrieve the SSH host key information.","nmap -p 22 --script ssh-hostkey 10.200.6.15"]],
  ref:'man-nse',source:'Nmap Scripting Engine',extra:[['https://nmap.org/nsedoc/','NSE script directory']]
 }];
 
@@ -476,14 +489,8 @@ const methods=[
  ['-sT','TCP connect','TCP','A successful connection means open','Nmap asks the operating system to call connect(). A successful connection completes the handshake. A refusal indicates closed and a timeout commonly produces filtered. This is the usual TCP fallback on Unix without raw packet privileges.','A connection to TCP 80 succeeds, then closes. The application can observe an accepted connection even if it receives no HTTP request.'],
  ['-sU','UDP','UDP','Silence means open|filtered','Send a datagram, sometimes with a service-specific payload. A UDP reply confirms open. A matching ICMPv4 type 3 code 3 reports closed. Other unreachable codes can indicate filtering. Retries help distinguish packet loss from consistent silence.','An empty query to UDP 53 gets no reply. A valid DNS request later receives an answer, resolving open|filtered to open.'],
  ['-sA','TCP ACK','TCP','A reset means unfiltered','Send an ACK outside an established connection. Either an open or a closed port may return a reset. Nmap reports unfiltered when the ACK reaches a responsive stack. Silence or certain ICMP errors lead to filtered.','The same RST supports closed after a SYN but unfiltered after an ACK. Always read the scan type with the result.'],
- ['-sI','TCP idle','Indirect','Infer activity from an IPv4 IP ID sequence','This indirect method infers whether a quiet intermediary sent an extra packet by observing its predictable IPv4 identification counter. An open port may provoke the intermediary to respond. A closed or filtered port may leave no distinguishable extra activity.','In a controlled trace, the extra response supports open from the intermediary’s perspective. Otherwise the result can be closed|filtered. Background traffic or randomized counters make the inference unreliable. Both systems must be in scope.'],
- ['-b','FTP bounce','Indirect','A legacy FTP server reports the outcome','This deprecated technique relies on a cooperating FTP server attempting a data connection to another endpoint. Its reply can reveal whether the connection succeeded from the server’s location. Modern servers commonly refuse third-party transfers.','A relay policy refusal says nothing about the destination port. A successful data connection indicates reachability from the relay. This historical example assumes an isolated, authorized lab.'],
- ['-sO','IP protocol scan','IP protocols','Tests IP protocol numbers instead of ports','Vary the IP protocol field. A response in the tested protocol supports open. ICMPv4 type 3 code 2 means the protocol is unsupported and Nmap reports closed. A policy rejection can yield filtered. Silence can yield open|filtered.','Protocol number 6 identifies TCP. Finding it supported does not establish that TCP port 6, 80 or any other specific port is open.']
 ];
 function addMethods(){
- const l=lessons[4];
- const extra=methods.filter(([flag])=>!l.flags.some(([f])=>f===flag)).map(([flag,title,,summary,body])=>[flag,title+' · '+body]);
- l.flags.splice(4,0,...extra);
  const ack=['ACK','RST','unfiltered','The reset shows that the ACK reached a responsive stack. It cannot tell you whether a service is listening.'];
  portResults.push([ack,ack,['ACK','No reply','filtered','This probe elicited no usable reply after retries. A policy may be blocking the exchange.']]);
 }
@@ -510,7 +517,6 @@ function topicJump(){
  const block=document.getElementById(id);
  if(block&&main.contains(block)){block.scrollIntoView({block:'start'});block.focus({preventScroll:true})}
 }
-lessons[5].flags.push(['--version-trace','Show probe and matching activity during version detection.']);
 const studyIndex={4:[['timing',lessons[4].sections.find(s=>s[0]==='Control timing and load').flat(Infinity).join(' ')]]};
 
 // chapter, prompt, options, correct index, explanation
@@ -538,9 +544,22 @@ const questions=[
 [2, "An ICMPv4 echo request uses type 8. Which type identifies its Echo Reply?", ["Type 3", "Type 0", "Type 11", "Type 8"], 1, "An ICMPv4 Echo Reply uses type 0. Receiving it provides evidence of a responsive host."],
 [4, "A TCP ACK scan receives a reset. Which state does Nmap assign?", ["filtered", "open|filtered", "unfiltered", "closed|filtered"], 2, "Both listening and closed ports can reset an unexpected ACK. The reply establishes reachability for this probe."],
 [5, "An HTTP status line identifies the protocol, but no product header is present. Which observation is justified?", ["HTTP, with unknown version.", "HTTPS, with verified certificate.", "nginx, with known release.", "Apache, with known release."], 0, "The status line supports HTTP detection, but does not supply the server product or release."],
-[6, "Two reference profiles agree with the only feature observed, an estimated initial TTL of 64. What does that evidence support?", ["Profile A is a closer fit.", "Profile B is a closer fit.", "Both profiles are excluded.", "Both profiles remain possible."], 3, "Both candidates match the only available test. Additional independent features are necessary."]
 ];
 let quiz=null,choice=-1;
+// Keep existing answers when a retired question is removed from the bank.
+function restoreQuiz(q){
+ if(!q||!Array.isArray(q.ids)||!Array.isArray(q.answers))return null;
+ const keep=q.ids.map((id,i)=>i).filter(i=>Number.isInteger(q.ids[i])&&q.ids[i]>=0&&q.ids[i]<questions.length);
+ if(!keep.length)return null;
+ if(keep.length===q.ids.length)return q;
+ const ids=keep.map(i=>q.ids[i]);
+ const answers=keep.filter(i=>i<q.answers.length).map(i=>q.answers[i]);
+ const orders=keep.map(i=>q.orders?.[i]||[0,1,2,3]);
+ const currentIndex=keep.indexOf(q.pos);
+ const done=q.done||(currentIndex<0&&answers.length===ids.length);
+ const pos=done?ids.length-1:currentIndex>=0?currentIndex:Math.min(answers.length,ids.length-1);
+ return {ids,orders,answers,pos,done};
+}
 function initialQuiz(ids=questions.map((_,i)=>i)){
  const orders=ids.map(()=>{const o=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o});
  return {ids,orders,answers:[],pos:0,done:false}
@@ -585,12 +604,12 @@ let canSave=true;
 function save(key,data){try{localStorage.setItem(prefix+key,JSON.stringify(data))}catch{canSave=false}}
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(prefix+key))??fallback}catch{canSave=false;return fallback}}
 let completed=load('completed',[]),current=0,toastTimer;
-quiz=load('quiz-v3',null);
+quiz=restoreQuiz(load('quiz-v3',null));
 if(!Array.isArray(completed))completed=[];
 let motionOff=load('motionOff',matchMedia('(prefers-reduced-motion: reduce)').matches);
 const motion=()=>!motionOff;
 const main=$('#page'),dialog=$('#dialog'),sidebar=$('#sidebar');
-function copyButton(s){return `<button title="Copy command" aria-label="Copy command" class="iconbtn copy" data-copy="${esc(s)}">${ic('copy',17)}</button>`}
+function copyButton(s,label="Copy command"){return `<button title="${esc(label)}" aria-label="${esc(label)}" class="iconbtn copy" data-copy="${esc(s)}">${ic('copy',17)}</button>`}
 function terminal(l){
  const output=esc(l.out).replace(/\b(open|closed|filtered)\b/g,s=>'<span class="t'+s+'">'+s+'</span>').replace(/^(PORT.*|HOP .*)$/gm,'<span class="ttitle">$1</span>');
  const command=esc(l.cmd).replace(/^(sudo )?nmap/,'<span class="tc">$&</span>');
@@ -632,9 +651,44 @@ async function copy(s,btn){
  try{await navigator.clipboard.writeText(s)}catch{
  const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;left:-9999px';(dialog.open?dialog:document.body).append(ta);ta.select();let ok=false;
  try{ok=document.execCommand('copy')}catch{}ta.remove();if(!ok){window.prompt('Copy the command',s);return}}
- btn.innerHTML=ic('check',17);btn.setAttribute('aria-label','Copied');setTimeout(()=>{btn.innerHTML=ic('copy',17);btn.setAttribute('aria-label','Copy command')},1500);if(!dialog.open)inform('Command copied')
+ btn.innerHTML=ic('check',17);btn.setAttribute('aria-label','Copied');setTimeout(()=>{btn.innerHTML=ic('copy',17);btn.setAttribute('aria-label',btn.title||'Copy command')},1500);if(!dialog.open)inform('Command copied')
+}
+function referenceGroups(){
+ const groups=[];
+ for(const l of lessons){
+  if(l.slug==='port-scanning'){
+   const timing=l.flags.filter(([flag])=>/^-T[0-5]$|^--(?:scan-delay|max-retries|max-rate|max-parallelism)\b/.test(flag));
+   groups.push({id:l.slug,title:l.title,icon:l.icon,href:l.slug,items:l.flags.filter(row=>!timing.includes(row))});
+   groups.push({id:'timing',title:'Timing and load',icon:'time',href:l.slug+'/timing',items:timing});
+  }else groups.push({id:l.slug,title:l.title,icon:l.icon,href:l.slug,items:l.flags});
+ }
+ return groups;
+}
+function openReference(){
+ closeNav();if(playing)pauseLab();
+ const groups=referenceGroups(),total=groups.reduce((sum,g)=>sum+g.items.length,0);
+ dialog.className='reference';
+ dialog.innerHTML=`<div class="modalhead"><h2 id="dtitle">Quick Reference</h2><button class="iconbtn" id="close" aria-label="Close">${ic('x',21)}</button></div>
+ <p class="refintro">Options from the revised course, with complete commands for an authorized lab. Replace the sample targets and filenames with your approved scope.</p>
+ <div class="refcontrols"><label class="searchfield">${ic('search',19)}<input aria-label="Filter commands" id="query" type="search" autocomplete="off" placeholder="Search a flag, name, or purpose…"></label><label class="selectHolder refselect"><select id="refCategory" aria-label="Filter by topic"><option value="">All topics</option>${groups.map(g=>`<option value="${g.id}">${esc(g.title)}</option>`).join('')}</select>${ic('down',17)}</label></div>
+ <div class="refmeta" id="refCount" role="status"></div><div id="results"></div>`;
+ if(!dialog.open)dialog.showModal();$('#query').focus();
+ function show(){
+  const q=$('#query').value.trim(),topic=$('#refCategory').value;
+  const has=s=>!q||(q.startsWith('-')?s.includes(q):s.toLowerCase().includes(q.toLowerCase()));
+  const matches=groups.filter(g=>!topic||g.id===topic).map(g=>({...g,items:g.items.filter(row=>has(row.join(' '))||has(g.title))})).filter(g=>g.items.length);
+  const n=matches.reduce((sum,g)=>sum+g.items.length,0);
+  $('#refCount').textContent=n+' of '+total+' reference entries';
+  $('#results').innerHTML=matches.map(g=>`<section class="refgroup"><a class="refheading" href="#${g.href}">${ic(g.icon,18)}${esc(g.title)} <small>${g.items.length}</small></a>
+  ${g.items.map(([flag,purpose,command])=>`<article class="refentry"><div class="refflag"><code>${esc(flag)}</code>${!flag.startsWith('-')?'':copyButton(flag,'Copy option')}</div><span class="refpurpose">${esc(purpose)}</span><div class="refexample"><code>${esc(command)}</code>${copyButton(command,'Copy example command')}</div></article>`).join('')}</section>`).join('')||'<p class="empty">No matching options in this topic. Clear the search or choose All topics.</p>';
+  $('#results').scrollTop=0;
+ }
+ $('#query').oninput=show;$('#refCategory').onchange=show;
+ $('#query').onkeydown=e=>{if(e.key==='ArrowDown'){const a=$('#results a');if(a){e.preventDefault();a.focus()}}};
+ show();
 }
 function openTool(ref=false){
+ if(ref){openReference();return}
  closeNav();if(playing)pauseLab()
  dialog.className=ref?'reference':'searchdialog';
  dialog.innerHTML=`<div class="modalhead"><h2 id="dtitle">${ref?'Quick reference':'Search course'}</h2><button class="iconbtn" id="close" aria-label="Close">${ic('x',21)}</button></div><label class="searchfield">${ic('search',19)}<input aria-label="${ref?'Filter commands':'Search course'}" id="query" type="search" autocomplete="off" placeholder="${ref?'Filter by flag or purpose…':'Search chapters, topics, or commands…'}" autofocus></label><div id="results"></div>`;
@@ -643,10 +697,6 @@ function openTool(ref=false){
  const q=$('#query').value.trim(),has=(s)=>!q||(q.startsWith('-')?s.includes(q):s.toLowerCase().includes(q.toLowerCase()));
  let html='';
  lessons.forEach((l,i)=>{
- if(ref){
- const list=l.flags.filter(f=>has(f.join(' '))||has(l.title));
- if(list.length)html+=`<div class="refgroup"><a href="#${l.slug}">${ic(l.icon,17)}${l.title}</a>${list.map(([f,text])=>`<div><code>${esc(f)}</code><span>${esc(text)}</span>${copyButton(f)}</div>`).join('')}</div>`
- }else{
  const bodies=[[l.heading,l.intro,l.more,l.cmd,l.out,l.lab,l.hint],...l.sections,...l.flags].map(a=>a.flat(Infinity).join(' ').replace(/<[^>]*>/g,''));
  const target=q&&studyIndex[i]?.find(([,s])=>has(s.replace(/<[^>]*>/g,' ')));
  const match=target?target[1].replace(/<[^>]*>/g,' ').replace(/ +/g,' '):bodies.find(has);
@@ -654,7 +704,7 @@ function openTool(ref=false){
  const snippet=match&&q?match:l.lead;const pos=q?Math.max(0,snippet.toLowerCase().indexOf(q.toLowerCase())-40):0;
  html+=`<a class="hit" href="#${l.slug}${target?"/"+target[0]:""}">${ic(l.icon,21)}<span><b>${l.title}</b><small>${pos?'…':''}${esc(snippet.slice(pos,pos+120))}${snippet.length>pos+120?'…':''}</small></span></a>`
  }
- }});
+ });
  if(!ref&&has('Knowledge Check quiz assessment'))html+='<a class="hit" href="#knowledge-check">'+ic('quiz',21)+'<span><b>Knowledge Check</b><small>' + questions.length + ' questions covering all nine chapters</small></span></a>';
  $('#results').innerHTML=html||'<p class="empty">No matches found. Try “UDP”, “version” or “-sn”.</p>';$('#results').scrollTop=0
  };
