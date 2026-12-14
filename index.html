@@ -218,8 +218,6 @@ const lessons=[
  ['Know your network','A network segment links devices on the same local medium, such as an Ethernet switch. A subnet groups IP addresses by a common prefix. These boundaries often coincide, but they describe different layers.','The scanner can ask for a local IPv4 neighbor’s hardware address with ARP. To reach a remote subnet, it sends the frame to its gateway. Routers do not forward the original ARP broadcast.'],
  ['Keep a record','Write down the authorized range, the time, the scanner’s location and the command. Use <code>-oN lab.txt</code> for a readable report or <code>-oX lab.xml</code> for structured results. Two vantage points can legitimately produce different port states.']],
  flags:[['-h','Show the built-in option summary.'],['-oN lab.txt','Save normal output in a text file.'],['-oX lab.xml','Save structured output as XML.'],['-oA lab','Write normal, XML and grepable output with the same base name.']],
- task:'A report lists 443/tcp as closed and labels it https. Did the scan find a working HTTPS site?',
- answer:'No. A closed TCP port has no accepting listener from this vantage point. The service label alone is a conventional mapping for port 443.',
  ref:'nmap-phases', source:'The phases of an Nmap scan'
 },
 {
@@ -236,12 +234,10 @@ const lessons=[
  ['Why the prefix matters','IPv4 has 32 bits. A <code>/24</code> prefix fixes 24 of them and leaves eight variable bits, giving 2⁸ = 256 addresses. Its mask is 255.255.255.0. A <code>/16</code> fixes 16 bits and leaves 65,536 addresses, with mask 255.255.0.0.'],
  ['Compare with the authorization','An address inside a CIDR block may still be outside the engagement. Use <code>--exclude 10.200.6.1</code> for a specific exception or <code>--excludefile exceptions.txt</code> for a reviewed list. Verify the expanded list again.']],
  flags:[['-sL','List expanded targets without probing them.'],['-iL hosts.txt','Read target expressions from a file.'],['--exclude 10.200.6.1','Omit an address from a range.'],['--excludefile exceptions.txt','Read exclusions from a file.']],
- task:'You have permission for 10.11.12.15 through .20 except .18. How many targets should appear?',
- answer:'Five. Verify with nmap -sL -n 10.11.12.15-20 --exclude 10.11.12.18. The “0 hosts up” summary of a list scan says nothing about availability.',
  ref:'man-target-specification',source:'Target specification'
 },
 {
- slug:'host-discovery',title:'Host Discovery',icon:'radar',mins:18,
+ slug:'host-discovery',title:'Host Discovery',icon:'radar',mins:6,
  lead:'Compare ARP, ICMP, TCP, and UDP probes and learn what a reply can tell you about a host.',
  heading:'What counts as a live host?',
  intro:'A valid reply is evidence that a device is reachable. Even a TCP reset from a closed port can establish that a host is up. Silence leaves several explanations open.',
@@ -250,12 +246,9 @@ const lessons=[
  out:'Nmap scan report for 10.200.6.15\nHost is up (0.0021s latency).\nNmap scan report for 10.200.6.17\nHost is up (0.0040s latency).\n\nNmap done: 4 IP addresses (2 hosts up) scanned',
  lab:'Follow a discovery probe',hint:'Switch protocols to compare the replies from the same live host. The ARP example moves the scanner onto its local link.',
  sections:[
- ['Start with the network layer',[['Local Ethernet','Privileged Nmap normally uses ARP for local IPv4 hosts and Neighbor Discovery for local IPv6 hosts. An ARP reply associates the requested IPv4 address with a MAC address.'],['Routed IPv4','With raw-packet privileges, the default mix includes ICMP echo, ICMP timestamp, TCP SYN to 443 and TCP ACK to 80. A router forwards IP packets between subnets.'],['Unprivileged Unix','Without raw sockets, default discovery uses the operating system’s connect call on TCP ports 80 and 443. A requested ACK ping may therefore become a connection attempt.']]],
  ['Use transport-layer replies','A privileged <code>-PS80,443</code> sends SYN probes. An open port can answer SYN/ACK and a closed one can return RST. Both support a host-up finding. A raw <code>-PA80</code> sends an ACK outside an established connection, which can trigger a reset.','With <code>-PU40125</code>, a closed UDP port may send ICMP destination unreachable, type 3 code 3. An open UDP service can ignore a request it does not recognize. Probe loss and filtering also produce silence.'],
- ['Skipping discovery','<code>-Pn</code> treats targets as up for subsequent scans. It can be useful for a known lab host that ignores discovery, but increases work across a large range. Local address resolution may still occur.']],
+ ],
  flags:[['-sn','Run discovery without a port scan.'],['-Pn','Treat targets as up for subsequent scanning.'],['-PR','Use ARP discovery on local IPv4 Ethernet.'],['-PE','Send an ICMPv4 echo request.'],['-PP','Send an ICMPv4 timestamp request.'],['-PM','Send a legacy IPv4 address-mask request.'],['-PS80,443','Use TCP SYN discovery on the listed ports.'],['-PA80','Request TCP ACK discovery on port 80.'],['-PU40125','Use a UDP probe for host discovery.']],
- task:'An echo-only scan finds no hosts. A SYN ping receives a reset from the target. What should the report say?',
- answer:'The target responded and is reachable from the scanner. The reset is evidence of life. Missing ICMP replies alone did not establish that the host was offline.',
  ref:'man-host-discovery',source:'Host discovery'
 },
 {
@@ -272,13 +265,11 @@ const lessons=[
  ['Find the right resolver','Private IPs commonly have names only in internal DNS. Use an approved resolver with <code>--dns-servers 10.200.6.53</code>. A DNS question travels to the resolver, which can log the query even during a list scan.'],
  ['Separate three observations','A PTR record tells you what the reverse zone publishes. A probe reply shows reachability. A listening service provides separate evidence of a role. Record all three separately if they disagree.']],
  flags:[['-n','Skip reverse-DNS resolution.'],['-R','Attempt reverse DNS for every target address.'],['--dns-servers 10.200.6.53','Query a specified lab DNS server.']],
- task:'A machine has a PTR record named mail01.lab.test, but it did not answer discovery. Is a mail server running?',
- answer:'The name alone cannot answer that question. It might be an old record, a filtered host, or a device with a different role. Record the PTR and the lack of replies separately.',
  ref:'man-host-discovery',source:'DNS resolution options'
 },
 {
- slug:'port-scanning',title:'Port Scanning',icon:'ports',mins:22,
- lead:'Compare TCP, UDP, and SCTP probes, then explore indirect scans and the evidence behind each state.',
+ slug:'port-scanning',title:'Port Scanning',icon:'ports',mins:10,
+ lead:'Compare TCP SYN, TCP connect, UDP and ACK scans, then learn how timing affects the results.',
  heading:'What does a port state mean?',
  intro:'A port identifies an endpoint for a transport protocol. TCP 53 and UDP 53 are distinct. Nmap uses replies, errors, and timeouts to classify each endpoint from the scanner’s location.',
  more:'In the example, <code>--reason</code> shows the evidence behind each label. A SYN/ACK, a reset, and silence lead to three different conclusions.',
@@ -287,16 +278,24 @@ const lessons=[
  lab:'Compare packet exchanges',hint:'Select a scan and a lab condition, then play the exchange. Compare how different methods interpret a reset or a missing reply.',
  sections:[
  ['Six possible port states',[['open','An application accepts TCP connections or responds to UDP traffic on this port.'],['closed','The port is reachable, but no application is listening. A TCP reset or an ICMP port-unreachable error can establish this.'],['filtered','Filtering prevents a clear open or closed decision. A SYN scan may observe silence after retries or a relevant ICMP error.'],['unfiltered','An ACK scan received a reset. The port is reachable, but that test cannot determine whether it accepts connections.'],['open|filtered','The probe received no decisive reply. For example, a UDP application might ignore an unexpected payload, or a filter might drop it.'],['closed|filtered','The test cannot distinguish a closed port from a blocked one. This rare result is associated with the idle scan.']]],
- ['Read the TCP flags','A TCP header is at least 20 bytes long. Its flags tell the receiver how to interpret the segment. <code>SYN</code> synchronizes sequence numbers, <code>ACK</code> acknowledges bytes, <code>RST</code> resets a connection and <code>FIN</code> ends one direction of a stream. <code>PSH</code> requests prompt delivery and <code>URG</code> marks the urgent pointer as meaningful.'],
  ['Select ports deliberately','With the standard services database, the default set covers the 1,000 most common ports per selected protocol. <code>-F</code> reduces that to 100. Use <code>--top-ports 10</code> for ten, <code>-p 22,80,443</code> for a list, or <code>-p 1-1024</code> for a range. <code>-p-</code> covers ports 1 through 65,535. The <code>-r</code> option checks them in order.'],
- ['Control timing and load','The templates run from <code>-T0</code> (paranoid), <code>-T1</code> (sneaky) and <code>-T2</code> (polite) through <code>-T3</code> (normal, the default), <code>-T4</code> (aggressive) and <code>-T5</code> (insane). Short timeouts can miss replies on congested networks.','In a shared lab, agree on a traffic budget. <code>--max-rate 10</code> caps discovery and port-scan probe rate at ten packets per second. <code>--max-parallelism</code> limits outstanding probes per host group. Forcing high minimums with <code>--min-rate</code> or <code>--min-parallelism</code> can reduce accuracy.']],
- flags:[['-sS','Send a TCP SYN and classify the response.'],['-sT','Use the operating system’s TCP connect call.'],['-sU','Scan UDP ports.'],['-sA','Classify filtering with a TCP ACK scan.'],['-p 22,80,443','Choose a list or range of ports.'],['-p-','Check ports 1 to 65,535.'],['-F','Select the most common 100 ports per protocol.'],['--top-ports 10','Choose the ten most frequent ports.'],['-r','Scan ports in ascending order.'],['--reason','Show why each state was assigned.'],['-T3','Use the normal timing template.'],['--max-rate 10','Cap discovery and port-scan packet rate.'],['--max-parallelism 5','Limit outstanding probes per host group.']],
- task:'A TCP SYN to port 53 gets no reply. A UDP probe to port 53 receives a DNS response. Are these findings inconsistent?',
- answer:'No. TCP and UDP are separate transports. The SYN scan may report 53/tcp filtered while the DNS reply demonstrates that 53/udp is open.',
- ref:'man-port-scanning-techniques',source:'Port scanning techniques',extra:[['man-port-scanning-basics','Port states'],['man-port-specification','Port selection'],['man-performance','Timing and performance']]
+ ['Control timing and load',
+ 'Nmap adjusts the sending pace based on observed response times and packet loss. The <code>-T</code> option selects a timing template, a group of preset values for probe delays, timeouts, retransmissions and parallelism. These templates change the timing of the chosen scan method. They do not change what a SYN/ACK or a reset means.',
+ 'A timeout determines how long Nmap will wait for a reply to a probe. A retry sends a probe again when its reply is missing. Scan delay measures the minimum interval between probes to the same host. Parallelism measures how many probes can remain outstanding at once. A busy or slow network may need longer waits and extra retries.',
+ [['<code>-T0</code> · Paranoid','Extremely slow and serial. The initial minimum delay is five minutes per probe to a host, with a five-minute maximum RTT timeout and up to ten retransmissions. Large port lists become impractical.'],
+ ['<code>-T1</code> · Sneaky','Also serial, but the initial minimum interval is 15 seconds. The maximum RTT timeout is 15 seconds, with up to ten retransmissions. Even a small target can take minutes.'],
+ ['<code>-T2</code> · Polite','Serial probing with a minimum interval of 400 ms. The initial RTT timeout is one second and the maximum is ten seconds, with up to ten retransmissions. The extra pauses reduce pressure on a sensitive system, but slow the scan considerably.'],
+ ['<code>-T3</code> · Normal (default)','Allows adaptive parallelism without a fixed minimum scan delay. It starts with a one-second RTT timeout, can increase it to ten seconds, and permits up to ten retransmissions. A useful starting point when the network conditions are unknown.'],
+ ['<code>-T4</code> · Aggressive','Designed around reliable networks. Initial and maximum RTT timeouts are 500 ms and 1.25 s, with up to six retransmissions. The adaptive TCP scan delay is capped at 10 ms. Delayed replies on a congested link may be missed.'],
+ ['<code>-T5</code> · Insane','Much shorter waits (250 ms initially, at most 300 ms) and only two retransmissions. The TCP scan-delay cap is 5 ms, the host timeout is 15 minutes and the script timeout is ten minutes. Results can be incomplete when latency or packet loss is high.']],
+ 'Consider ten probes to one authorized lab machine, ignoring replies, retransmissions and setup time. The minimum intervals alone amount to nine gaps. With T0 those gaps take 45 minutes, with T1 they take 135 seconds, and with T2 they take 3.6 seconds. T3–T5 adapt their rate, so the template name by itself does not predict elapsed scan time.',
+ 'Compare <code>nmap -sT -T3 -p 22,80,443 10.200.6.15</code> with <code>nmap -sT -T4 -p 22,80,443 10.200.6.15</code> on the same approved lab target. The test covers the same ports. Compare the elapsed time, the reported states and any retries. Faster completion is useful only when the evidence remains sufficient.',
+ 'Fine-grained controls can override template settings. <code>--max-rate 10</code> sets a global average ceiling of ten discovery or port-scan probes per second, while <code>--scan-delay 1s</code> requests at least one second between probes to each host. <code>--max-parallelism 5</code> limits outstanding probes per host group. <code>--max-retries 3</code> caps retransmissions. Choose values that fit the authorized test and the target’s capacity. If the target is slow or overloaded, reduce the load and compare results against the normal template.']],
+ flags:[['-sS','Send a TCP SYN and classify the response.'],['-sT','Use the operating system’s TCP connect call.'],['-sU','Scan UDP ports.'],['-sA','Classify filtering with a TCP ACK scan.'],['-p 22,80,443','Choose a list or range of ports.'],['-p-','Check ports 1 to 65,535.'],['-F','Select the most common 100 ports per protocol.'],['--top-ports 10','Choose the ten most frequent ports.'],['-r','Scan ports in ascending order.'],['--reason','Show why each state was assigned.'],['-T0','Paranoid: very long probe intervals.'],['-T1','Sneaky: long probe intervals.'],['-T2','Polite: lower-load serial probing.'],['-T3','Normal: adaptive timing (default).'],['-T4','Aggressive: shorter timeouts for reliable networks.'],['-T5','Insane: shortest timeouts and fewer retries.'],['--scan-delay 1s','Set the minimum delay between probes to one host.'],['--max-retries 3','Cap port-scan probe retransmissions.'],['--max-rate 10','Cap discovery and port-scan packet rate.'],['--max-parallelism 5','Limit outstanding probes per host group.']],
+ ref:'man-port-scanning-techniques',source:'Port scanning techniques',extra:[['man-port-scanning-basics','Port states'],['man-port-specification','Port selection'],['man-performance','Timing and performance'],['performance-timing-templates','Timing template settings']]
 },
 {
- slug:'version-detection',title:'Version Detection',icon:'layers',mins:11,
+ slug:'version-detection',title:'Version Detection',icon:'layers',mins:3,
  lead:'Go beyond a familiar port number and identify the service that actually answers a probe.',
  heading:'Is port 80 always HTTP?',
  intro:'Nmap can initially associate a port with its customary service using <code>nmap-services</code>. With <code>-sV</code>, Nmap compares application replies against patterns in <code>nmap-service-probes</code>.',
@@ -304,16 +303,12 @@ const lessons=[
  cmd:'nmap -sV -p 80 10.200.6.17',
  out:'Nmap scan report for 10.200.6.17\nHost is up (0.0040s latency).\n\nPORT    STATE  SERVICE  VERSION\n80/tcp  open   ssh      OpenSSH 9.6p1\n\nService detection performed.',
  lab:'From a port to a product',hint:'Compare a port-based guess with a protocol reply and a reply that hides the product version.',
- sections:[
- ['Select an intensity',[['--version-light','Intensity 2 favors common probes and reduces work. An uncommon service can remain unidentified.'],['--version-intensity 7','Seven is the usual default on a scale from 0 to 9. A probe registered specifically for a port may run regardless of intensity.'],['--version-all','Intensity 9 broadens the probes attempted. Extra probes cost time and should fit the agreed scope.']]],
- ['Interpret banners cautiously','A reverse proxy may answer on behalf of an application. Operators can change service banners and vendors may backport fixes. Verify the installed build and patch history before claiming a vulnerability.','A protocol-aware probe may also resolve an ambiguous UDP result. A valid application reply can move a port from <code>open|filtered</code> to <code>open</code>.']],
+ sections:[],
  flags:[['-sV','Probe services and identify versions where possible.'],['--version-light','Use service probe intensity 2.'],['--version-intensity 7','Set version probe intensity from 0 to 9.'],['--version-all','Use service probe intensity 9.']],
- task:'You see “80/tcp open http” without -sV. What additional evidence would justify reporting OpenSSH on that port?',
- answer:'Collect an SSH protocol greeting or an equivalent protocol match with a scoped version scan. Report the observed product string and qualify any claim about the exact installed build.',
  ref:'man-version-detection',source:'Service and version detection'
 },
 {
- slug:'os-detection',title:'OS Detection',icon:'monitor',mins:12,
+ slug:'os-detection',title:'OS Detection',icon:'monitor',mins:3,
  lead:'Read a TCP/IP fingerprint and decide how confidently you can identify a remote operating system.',
  heading:'How does a network stack differ?',
  intro:'Operating systems vary in how they construct replies. With <code>-O</code>, Nmap collects features from several packets and compares this fingerprint with entries in <code>nmap-os-db</code>.',
@@ -321,16 +316,12 @@ const lessons=[
  cmd:'sudo nmap -O -p 22,80,443 10.200.6.15',
  out:'PORT     STATE    SERVICE\n22/tcp   open     ssh\n80/tcp   open     http\n443/tcp  closed   https\n\nDevice type: general purpose\nRunning: Linux 5.X\nOS details: Linux 5.4 - 5.15',
  lab:'Compare fingerprint quality',hint:'Change which packets reach the scanner. Observe how much of the fingerprint is still available.',
- sections:[
- ['Recognize weak evidence','A single TTL or window size cannot identify an OS. Routers change TTL along the path and many systems share default values. Network address translation, proxies, packet filters and load balancers can change or mix evidence.'],
- ['Control guessing','Raw packet privileges are normally required. Use <code>--osscan-limit</code> with <code>-O</code> to focus on promising targets. <code>--osscan-guess</code> permits less certain matches. Keep qualifiers and candidate ranges in your report.','Version detection describes an application. OS detection characterizes the responding network stack. A container or proxy can make these clues point to different systems.']],
+ sections:[],
  flags:[['-O','Request TCP/IP stack fingerprinting.'],['--osscan-limit','Restrict OS tests to promising candidates.'],['--osscan-guess','Allow less certain OS guesses.']],
- task:'Nmap returns a family of Linux kernels. Can the report name an exact kernel release?',
- answer:'Keep the range. A network fingerprint can match several releases. Check an authorized local inventory or a verified system record for the exact build.',
  ref:'man-os-detection',source:'Remote OS detection'
 },
 {
- slug:'traceroute',title:'Traceroute',icon:'route',mins:5,
+ slug:'traceroute',title:'Traceroute',icon:'route',mins:4,
  lead:'Follow a probe across routers, watch its TTL change, and interpret missing hops in the path.',
  heading:'Where does a probe expire?',
  intro:'A router decrements the IPv4 time to live (TTL) as it forwards a packet. When that value reaches zero in transit, the router discards the packet and may return ICMP Time Exceeded.',
@@ -341,14 +332,12 @@ const lessons=[
  sections:[
  ['Read a route in the right order','A classic traceroute starts at TTL 1 and increases it until a probe reaches the destination. Nmap works back from a higher TTL and can reuse shared portions of a path across targets. It displays the results in hop order.'],
  ['Why a hop can be missing','An intermediate router may forward traffic but suppress or rate-limit ICMP replies. A later response proves that some traffic got through. A gap does not locate a broken link by itself.'],
- ['Avoid false precision','Each RTT includes the return path and queueing delay. Subtracting neighboring RTTs does not isolate the latency of a particular link. Different probes may also take different paths.']],
+ ],
  flags:[['--traceroute','Trace hops toward responsive targets.'],['-sn --traceroute','Request discovery and route tracing without a port scan.']],
- task:'Hop 2 shows no reply, yet hop 3 is the destination. What can you infer?',
- answer:'At least one probe reached the destination. The second router may have forwarded traffic without returning a usable ICMP response. Its identity is unknown from this trace.',
  ref:'man-host-discovery',source:'Nmap traceroute behavior'
 },
 {
- slug:'scripts',title:'Scripts',icon:'terminal',mins:7,
+ slug:'scripts',title:'Scripts',icon:'terminal',mins:4,
  lead:'Use the Nmap Scripting Engine to ask focused questions about services and interpret script output.',
  heading:'What can a script add?',
  intro:'The <strong>Nmap Scripting Engine (NSE)</strong> runs Lua scripts for tasks such as reading a page title, retrieving certificate metadata, or collecting an SSH host key.',
@@ -358,12 +347,8 @@ const lessons=[
  lab:'Read an NSE result',hint:'Choose a script to see what it requests and what its output can establish.',
  sections:[
  ['Read before you run','Start locally with <code>nmap --script-help http-title</code>. Check purpose, categories, required arguments, expected network traffic and possible side effects. Inspect the script source if you need more detail. NSE scripts run with the privileges of Nmap and are not sandboxed.'],
- ['Choose a narrow script set',[['Named script','<code>--script http-title</code> selects one script. Its rule still determines whether it applies to a discovered service.'],['Default group','<code>-sC</code> selects the default group. Some default scripts can be intrusive. Review the set and the engagement terms first.'],['Categories','Labels such as <code>discovery</code>, <code>safe</code> and <code>version</code> describe purpose or behavior. A category label never grants permission.']]],
- ['Know when scripts run','A pre-scan script may run once before the targets are processed. Host scripts act on an eligible host, while service scripts act on a qualifying port. Post-scan scripts can summarize findings across hosts.','The <code>-A</code> option bundles OS detection, version detection, default scripts and traceroute where supported. Select individual features when a narrower question is enough.'],
- ['Report what you observed','A title identifies what a page advertised at scan time. A certificate supplies names and validity dates. An SSH key can be compared with a trusted inventory. None of those observations independently demonstrates a vulnerability.']],
+ ],
  flags:[['--script-help http-title','Read a script’s local documentation.'],['--script http-title','Retrieve the title from an HTTP service.'],['--script ssl-cert','Read a presented TLS certificate.'],['--script ssh-hostkey','Display SSH host key information.'],['-sC','Run the default script set. Review its scope first.'],['-A','Request OS and version detection, default scripts and traceroute.']],
- task:'The only question is which page title the lab server returns. Should you enable -A?',
- answer:'Choose the named http-title script and the agreed port. The other features bundled into -A would collect unrelated data and create extra traffic.',
  ref:'man-nse',source:'Nmap Scripting Engine',extra:[['https://nmap.org/nsedoc/','NSE script directory']]
 }];
 
@@ -485,233 +470,48 @@ function labClick(b){
  if(lab!==undefined){stop();if(group==='Response')scenario=Number(lab);else labIndex=Number(lab);drawLab();$('[data-group="'+group+'"][data-lab="'+lab+'"]').focus({preventScroll:true})}
 }
 
-// Animated and selectable protocol walkthroughs for chapter 3.
-const icmpRows=[
- ['8 / 0','Echo Request','A host asks a peer to echo some data. The identifier and sequence number help pair the request with its reply. Nmap selects this probe with -PE.'],
- ['0 / 0','Echo Reply','The peer returns the echo data. Matching it to an earlier request lets the sender calculate round-trip time.'],
- ['3 / 0 or 1','Network or host unreachable','The reporting device cannot reach the destination network (0) or the individual host (1). Check who sent the error before drawing a conclusion about the target.'],
- ['3 / 2','Protocol unreachable','The destination cannot handle the requested IP protocol. In an IP protocol scan, this is evidence for closed.'],
- ['3 / 3','Port unreachable','The destination could process the transport protocol, but could not deliver to the specified port. A matching error from the target normally closes the question for a UDP scan.'],
- ['3 / 4','Fragmentation needed','The packet exceeds the outgoing link’s maximum transmission unit and the Don’t Fragment bit is set. This feedback helps the sender reduce packet size.'],
- ['3 / 13','Administratively prohibited','A network policy rejected the traffic. This supports a filtered result, even when the target itself is online.'],
- ['11 / 0','Time exceeded in transit','A forwarding router reduced the time to live to zero. Traceroute uses the source of this error to identify a hop.'],
- ['11 / 1','Reassembly timeout','The destination waited too long for the remaining fragments and discarded the incomplete datagram.'],
- ['12 / 0','Parameter problem','A device cannot process a field in the IP header. A pointer identifies the offending byte.'],
- ['5 / 1','Redirect for a host','A router advises the sender to use a better local next hop for that destination. Local security policy may reject redirects.'],
- ['10 / 0','Router Solicitation','A host asks nearby IPv4 routers to identify themselves.'],
- ['9 / 0','Router Advertisement','A router announces addresses and preferences that hosts can use when selecting a default router.'],
- ['13 / 0','Timestamp Request','A sender supplies an originate time and requests timing information. Nmap can use this as a discovery probe with -PP.'],
- ['14 / 0','Timestamp Reply','A supporting host returns the originate, receive and transmit times. The reply also provides evidence of reachability.'],
- ['17 / 0','Address Mask Request','A host once used this message to ask for a subnet mask. This deprecated probe is still available as -PM.'],
- ['18 / 0','Address Mask Reply','The responder supplied a subnet mask. Modern hosts often ignore this exchange.'],
- ['4 / 0','Source Quench','A historical request to slow transmission. It is deprecated and should not drive modern congestion control.'],
- ['42 / 0','Extended Echo Request','A diagnostic request asks a responding device about a particular network interface.'],
- ['43 / 0','Extended Echo Reply','A successful reply provides information about the queried interface. Other reply codes describe errors.']
-];
-function chipSet(group,labels,active=0){
- return `<div class="segments" role="group" aria-label="${group}">${labels.map((name,n)=>`<button data-picker="${group}" data-value="${n}" aria-pressed="${n===active}">${name}</button>`).join('')}</div>`
-}
-function nodeIcon(icon,label,detail){
- return `<div class="wireNode">${ic(icon,27)}<b>${label}</b><small>${detail}</small></div>`
-}
-function wire(lines){
- return `<div class="wireLines">${lines.map(([s,dir],n)=>`<div class="packet ${dir==='in'?'back':''} ${dir==='none'?'lost':''} ${dir==='none'?'':'sending'}" style="--wait:${n*.85}s"><span>${s}</span><i></i></div>`).join('')}</div>`
-}
-function arpExample(which=0){
- const remote=which===1,cached=which===2;
- const ip=remote?'10.1.100.1':'10.1.100.20',mac=remote?'02:00:00:00:01:01':'02:00:00:00:01:20';
- const messages=cached?[['Cache hit','none'],['Unicast frame','out']]:[[`Who has ${ip}?`,'out'],[`${ip} is at ${mac}`,'in'],['Unicast IPv4 frame','out']];
- return `<div class="wire">${nodeIcon('monitor','Scanner','10.1.100.8/24')}${wire(messages)}${nodeIcon(remote?'network':'ports',remote?'Gateway':'Neighbor',ip)}</div>
- <div class="duo"><div><small>IP destination</small><b>${remote?'10.200.6.15':ip}</b></div><div><small>First frame’s destination MAC for IPv4</small><b>${mac}</b></div></div>
- <p class="caption">${remote?'The route to 10.200.6.15 uses the gateway. The first Ethernet frame goes to the gateway’s MAC. The IP packet still names the remote server. Each router builds a new link-layer frame for its own next hop.':cached?'The cache already maps .20 to its MAC address. While the entry is usable, the scanner can send a frame directly. No new ARP broadcast is required.':'The destination shares the scanner’s /24. The scanner broadcasts its question to the entire link. The owner of .20 replies directly and the scanner saves that mapping.'}</p>`
-}
-function arpIntro(){
- return `<section class="chapterBlock" id="arp" tabindex="-1"><div class="eyebrow">${ic('network',18)} Link layer</div><h2>ARP finds the next hop</h2>
- <p>Suppose your laptop knows the server’s IP address. What should it write in the destination field of an Ethernet frame? The <strong>Address Resolution Protocol (ARP)</strong> maps a next-hop IPv4 address to a link-layer address, usually a 48-bit MAC address on Ethernet.</p>
- <ol class="readSteps"><li><b>Choose a route.</b> For a directly connected destination, look up the host itself. For a remote network, look up the local gateway selected by the routing table.</li>
- <li><b>Check the neighbor cache.</b> If there is no usable entry, send an ARP request to <code>ff:ff:ff:ff:ff:ff</code>. This broadcast stays on the link.</li>
- <li><b>Learn the mapping.</b> The device owning the requested address normally returns a unicast ARP reply. The sender caches the mapping and sends its IPv4 frame.</li></ol>
- <div class="labbox">${chipSet('ARP destination',['Same subnet','Remote subnet','Cache hit'])}<div id="arpDemo" aria-live="polite">${arpExample()}</div></div>
- <p>For Nmap, an ARP reply is useful evidence of a local neighbor. A gateway using <strong>proxy ARP</strong> may answer on behalf of another address, so several replies with the same MAC deserve a closer look. IPv6 uses Neighbor Discovery over ICMPv6 for this task.</p></section>`
-}
-const icmpCases=[
- ['Echo','ICMP echo request','8','0','10.200.6.15','The target returns type 0, code 0, carrying the original identifier, sequence number and payload. A reply to request 7 proves that this echo reached a responding host.'],
- ['Closed UDP port','ICMP destination unreachable','3','3','10.200.6.15','The error quotes the UDP probe to port 40125. The scanner can match the quoted addresses and ports to that probe. The host responded, but the UDP port is closed.'],
- ['Expired TTL','ICMP time exceeded','11','0','10.1.100.1','The first router discarded a probe sent with TTL 1. Its reply identifies the router. It says nothing about a listening service at the final destination.'],
- ['Blocked traffic','ICMP destination unreachable','3','13','10.1.100.1','The gateway reports a policy rejection. Compare this with code 3. The type is the same, but the code and reporting device change the interpretation.']
-];
-function icmpExample(n=0){
- const [,name,type,code,peer,body]=icmpCases[n];
- return `<div class="fieldline"><div><small>${n?'Reporter':'Destination'}</small><b>${peer}</b></div><div><small>Type</small><b>${type}</b></div><div><small>Code</small><b>${code}</b></div><div><small>Message</small><b>${name}</b></div></div><p class="caption">${body}</p>`
-}
-function icmpIntro(){
- return `<section class="chapterBlock" id="icmp" tabindex="-1"><div class="eyebrow">${ic('globe',18)} Internet layer</div><h2>ICMP reports what happened to a packet</h2>
- <p>The <strong>Internet Control Message Protocol (ICMP)</strong> carries diagnostic questions, replies and delivery errors. IPv4 identifies ICMP with protocol number 1. ICMP has no TCP or UDP port numbers. Both routers and end hosts can generate its messages.</p>
- <p>Read the <strong>type</strong> for the message family, then the <strong>code</strong> for the specific reason. A checksum helps detect corruption. An error usually quotes the original IP header and the beginning of its payload, so the sender can associate that error with a particular probe.</p>
- <div class="labbox">${chipSet('ICMP case',icmpCases.map(r=>r[0]))}<div id="icmpDemo" aria-live="polite">${icmpExample()}</div></div>
- <h3>ICMPv4 message guide</h3><p>For a standard ping, the sender records the send time, transmits an Echo Request, then matches the Echo Reply to measure the round trip. If it waits too long, it reports a timeout. Packet loss, rate limiting and filtering can all cause that outcome.</p>
- <div class="studyTable"><table><thead><tr><th>Type / code</th><th>Message and role</th></tr></thead><tbody>${icmpRows.map(([v,name,role],i)=>`<tr ${i>=9?'data-extra-type hidden':''}><td><code>${v}</code></td><td><b>${name}</b>${role}</td></tr>`).join('')}</tbody></table><button class="moreTypes" aria-expanded="false" id="typeToggle">Show 11 more messages ${ic('down',16)}</button></div>
- <p><strong>ICMPv6 uses different numbers.</strong> In IPv6, next header 58 identifies ICMPv6. Echo uses 128 and 129, Time Exceeded uses 3, and Packet Too Big uses 2. Neighbor Solicitation (135) and Neighbor Advertisement (136) help IPv6 neighbors find one another on the link.</p></section>`
-}
-const tcpTracks=[
- {title:'Connection established',frames:[['SYN','SEQ 1000','out'],['SYN, ACK','SEQ 7000 · ACK 1001','in'],['ACK','SEQ 1001 · ACK 7001','out']],detail:'The server now knows that the client received its SYN. Both ends can account for every byte in each direction. A pure ACK consumes no sequence space.'},
- {title:'The server is still waiting',frames:[['SYN','SEQ 1000','out'],['SYN, ACK','SEQ 7000 · ACK 1001','in'],['ACK lost','ACK 7001 never arrives','none'],['SYN, ACK again','SEQ 7000 · ACK 1001','in']],detail:'Assume no data follows. The client thinks the connection is established, but the server remains in SYN-RECEIVED. It retransmits its SYN/ACK. The client can acknowledge it again. If the original SYN was a stale duplicate, a client with no matching connection would normally send a reset.'},
- {title:'Twenty bytes move the acknowledgment forward',frames:[['Client data','SEQ 1001 · LEN 20','out'],['ACK','SEQ 7001 · ACK 1021','in']],detail:'After the completed handshake, the first payload occupies sequence numbers 1001 through 1020. The server asks for byte 1021. Its own next sequence number stays at 7001 because it sent no payload.'},
- {title:'The port answered, but there is no session',frames:[['SYN','SEQ 1000','out'],['SYN, ACK','SEQ 7000 · ACK 1001','in'],['RST','Reset the attempt','out']],detail:'A SYN scan has enough evidence to mark the port open after the SYN/ACK. The scanner side resets the attempt. A TCP connect scan instead lets the operating system finish the handshake, then closes the socket.'}
-];
-function tcpExample(i=0){
- const track=tcpTracks[i];
- return `<div class="sequence"><div class="sequenceHead"><b>${ic('monitor',20)} Client</b><b>Server ${ic('ports',20)}</b></div><div class="stems">${wire(track.frames.map(([kind,values,dir])=>[`<strong>${kind}</strong> ${values}`,dir]))}</div></div><div class="explain"><b>${track.title}</b><p>${track.detail}</p></div>`
-}
-function tcpIntro(){
- return `<section class="chapterBlock" id="tcp" tabindex="-1"><div class="eyebrow">${ic('route',18)} Transport layer</div><h2>Why TCP needs a three-way handshake</h2>
- <p>The <strong>Transmission Control Protocol (TCP)</strong> gives applications a reliable, ordered stream of bytes in each direction. Ports identify the endpoints. Sequence numbers locate bytes in the stream, acknowledgments report the next byte expected, and retransmissions recover lost data.</p>
- <p>Each endpoint chooses its own initial sequence number. The handshake synchronizes the two number spaces and helps reject delayed connection attempts from an earlier exchange. It also lets the peers advertise options such as maximum segment size and window scaling.</p>
- <div class="labbox">${chipSet('TCP example',['Handshake','Lost final ACK','Send 20 bytes','Nmap SYN scan'])}<div id="tcpDemo" aria-live="polite">${tcpExample()}</div></div>
- <ol class="readSteps"><li><b>SYN.</b> The client starts at 1000. A SYN consumes one position, so its first data byte will be 1001.</li><li><b>SYN/ACK.</b> The server acknowledges 1001 and announces its own starting number, 7000. Combining these two jobs saves a message.</li><li><b>ACK.</b> The client acknowledges 7001. This confirms that the client saw the server’s new sequence number. With only two messages, the server would still be missing that confirmation.</li></ol>
- <p>The handshake establishes TCP state. It does not authenticate the application or encrypt its data. A protocol such as TLS can provide those protections above TCP.</p>
- <p><strong>Contrast with UDP.</strong> A sender can transmit a UDP datagram immediately. A DNS service may answer a valid query and ignore an empty payload. That difference explains why silence carries different meanings in TCP and UDP scans.</p></section>`
-}
-const pickers={'ARP destination':['arpDemo',arpExample],'ICMP case':['icmpDemo',icmpExample],'TCP example':['tcpDemo',tcpExample]};
-function selectExample(b){
- const [id,view]=pickers[b.dataset.picker];
- $$('button',b.parentElement).forEach(e=>e.setAttribute('aria-pressed',e===b));
- $('#'+id).innerHTML=view(Number(b.dataset.value))
-}
-
-
-// The first twelve techniques have direct packet demonstrations. The remaining
-// entries explain special interpretation rules and observations from another host.
+// Four direct scan techniques in the packet simulator.
 const methods=[
  ['-sS','TCP SYN','TCP','SYN/ACK means open','Send a SYN and classify the first reply. A reset indicates closed. After retries, silence or a relevant ICMP unreachable error indicates filtered. For an open port, the scanner side sends a reset without completing the connection.','TCP 22 replies with SYN/ACK. Record open. This result alone cannot identify an SSH server.'],
  ['-sT','TCP connect','TCP','A successful connection means open','Nmap asks the operating system to call connect(). A successful connection completes the handshake. A refusal indicates closed and a timeout commonly produces filtered. This is the usual TCP fallback on Unix without raw packet privileges.','A connection to TCP 80 succeeds, then closes. The application can observe an accepted connection even if it receives no HTTP request.'],
  ['-sU','UDP','UDP','Silence means open|filtered','Send a datagram, sometimes with a service-specific payload. A UDP reply confirms open. A matching ICMPv4 type 3 code 3 reports closed. Other unreachable codes can indicate filtering. Retries help distinguish packet loss from consistent silence.','An empty query to UDP 53 gets no reply. A valid DNS request later receives an answer, resolving open|filtered to open.'],
  ['-sA','TCP ACK','TCP','A reset means unfiltered','Send an ACK outside an established connection. Either an open or a closed port may return a reset. Nmap reports unfiltered when the ACK reaches a responsive stack. Silence or certain ICMP errors lead to filtered.','The same RST supports closed after a SYN but unfiltered after an ACK. Always read the scan type with the result.'],
- ['-sW','TCP Window','TCP','Inspect the window in a reset','Send an ACK and inspect the Window field of the reset. Nmap interprets a positive window as open and zero as closed. Missing or prohibited replies can indicate filtered. Only some TCP implementations expose this distinction.','If all resets advertise a zero window, even for a known web server, the technique may be unsuitable for this stack. Confirm with an ordinary connection test.'],
- ['-sN','TCP NULL','TCP','No TCP flags are set','Send a segment with all control flags cleared. On a compatible stack, a closed port returns a reset and an open port ignores the segment. Silence therefore yields open|filtered. Some systems reset both cases.','A silent TCP 80 cannot be reported as definitely open. A policy dropping the packet produces the same observation.'],
- ['-sF','TCP FIN','TCP','Only the FIN flag is set','Send a FIN outside an existing conversation. A reset is interpreted as closed, and silence as open|filtered. Certain ICMP rejections indicate filtered. The method depends on the target stack’s behavior.','If a FIN probe returns RST while a connect test succeeds, document both observations and prefer the completed connection as evidence of a listener.'],
- ['-sX','TCP Xmas','TCP','FIN, PSH and URG are set','The three flags change the probe, while the interpretation follows the same rules as NULL and FIN. A reset maps to closed. Silence maps to open|filtered. An explicit policy rejection can identify filtering.','Two silent Xmas probes provide the same ambiguous result. Repeating a test does not eliminate an alternative explanation.'],
- ['-sM','TCP Maimon','TCP','FIN and ACK are set','Some historical TCP implementations ignored a FIN/ACK at listening ports and reset it at closed ports. Nmap labels a reset closed and silence open|filtered. Many modern stacks reset both, limiting this method’s value.','An all-closed report can reflect an implementation quirk. Compare it with a conventional SYN or connect result.'],
- ['-sY','SCTP INIT','SCTP','INIT ACK means open','The Stream Control Transmission Protocol (SCTP) establishes an association using a cookie exchange. This probe opens with INIT and stops before completing the association. INIT ACK indicates open, ABORT indicates closed, and persistent silence or applicable ICMP errors indicate filtered.','An INIT ACK on SCTP 2905 confirms an SCTP listener. It provides no evidence about TCP 2905.'],
- ['-sZ','SCTP COOKIE ECHO','SCTP','Silence means open|filtered','Send a COOKIE ECHO without a valid prior exchange. A closed SCTP port can return ABORT. A listener may ignore the unexpected cookie, so silence cannot distinguish an open port from filtering.','A silent COOKIE ECHO followed by an INIT ACK supports open for SCTP. Only the second test gives a positive indication.'],
- ['--scanflags','Custom TCP flags','TCP','The base scan determines the label','This modifier replaces the outgoing flags while keeping the base scan’s rules for interpreting replies. The default base is SYN. Choosing an unusual flag combination can make the assumed interpretation unreliable.','In this illustration the flags are FIN and PSH and the base is FIN. No reply maps to open|filtered. The same silence under a SYN base maps to filtered.'],
  ['-sI','TCP idle','Indirect','Infer activity from an IPv4 IP ID sequence','This indirect method infers whether a quiet intermediary sent an extra packet by observing its predictable IPv4 identification counter. An open port may provoke the intermediary to respond. A closed or filtered port may leave no distinguishable extra activity.','In a controlled trace, the extra response supports open from the intermediary’s perspective. Otherwise the result can be closed|filtered. Background traffic or randomized counters make the inference unreliable. Both systems must be in scope.'],
  ['-b','FTP bounce','Indirect','A legacy FTP server reports the outcome','This deprecated technique relies on a cooperating FTP server attempting a data connection to another endpoint. Its reply can reveal whether the connection succeeded from the server’s location. Modern servers commonly refuse third-party transfers.','A relay policy refusal says nothing about the destination port. A successful data connection indicates reachability from the relay. This historical example assumes an isolated, authorized lab.'],
  ['-sO','IP protocol scan','IP protocols','Tests IP protocol numbers instead of ports','Vary the IP protocol field. A response in the tested protocol supports open. ICMPv4 type 3 code 2 means the protocol is unsupported and Nmap reports closed. A policy rejection can yield filtered. Silence can yield open|filtered.','Protocol number 6 identifies TCP. Finding it supported does not establish that TCP port 6, 80 or any other specific port is open.']
 ];
-const scanFamilies=['All methods','TCP','UDP','SCTP','Indirect','IP protocols'];
-function methodEntries(f=0){
- return methods.map(([flag,label,family,summary,body,sample],i)=>{
- if(f&&family!==scanFamilies[f])return '';
- return `<details class="methodRow" id="method-${i}"><summary><code>${flag}</code><b>${label}</b><span>${summary}</span>${ic('down',17)}</summary>
- <div class="methodContent"><p>${body}</p><p><strong>Lab example.</strong> ${sample}</p>${i<12?`<button class="quiet" data-show-method="${i}">${ic('play',16)} Simulate ${label}</button>`:''}</div></details>`
- }).join('')
-}
-function methodGuide(){
- return `<section class="chapterBlock" id="methods" tabindex="-1"><div class="eyebrow">${ic('layers',18)} Nmap reference</div><h2>Scan methods and their evidence</h2>
- <p>Which question do you need to answer? A SYN scan tests for a listener. An ACK scan tests whether an ACK reaches a responsive stack. A reset has a different meaning in each test. Expand a row for the reasoning and a worked example.</p>
- ${chipSet('Scan family',scanFamilies)}
- <div id="methodRows" class="methodList" aria-live="polite">${methodEntries()}</div>
- <p class="caption">The list also covers two special cases in the Nmap reference. <code>--scanflags</code> modifies a TCP method, and <code>-sO</code> operates at the IP layer. Discovery, service detection and OS fingerprinting are separate phases.</p>
- <p><strong>Privilege and scope.</strong> Most packet-level techniques require raw-packet access. Nmap normally uses one TCP technique at a time. A run may also include UDP and one SCTP technique. The indirect examples describe recorded observations from authorized lab systems.</p></section>`
-}
-pickers['Scan family']=['methodRows',methodEntries];
 function addMethods(){
  const l=lessons[4];
- const extra=methods.filter(([flag])=>!l.flags.some(([f])=>f===flag)).map(([flag,title,,summary])=>[flag,title+' · '+summary]);
+ const extra=methods.filter(([flag])=>!l.flags.some(([f])=>f===flag)).map(([flag,title,,summary,body])=>[flag,title+' · '+body]);
  l.flags.splice(4,0,...extra);
- const muted=(msg,reply='No reply')=>[msg,reply,'filtered','This probe elicited no usable reply after retries. A policy may be blocking the exchange.'];
- const odd=msg=>[[msg,'No reply','open|filtered','This simulated listener ignores the unexpected segment. Nmap cannot distinguish that behavior from a dropped packet.'],[msg,'RST','closed','The reset is classified as closed. Some TCP stacks also reset these probes on open ports.'],[msg,'No reply','open|filtered','The same silence could come from a listener or a filter. Use a different probe to separate them.']];
  const ack=['ACK','RST','unfiltered','The reset shows that the ACK reached a responsive stack. It cannot tell you whether a service is listening.'];
- portResults.push([ack,ack,muted('ACK')],
- [['ACK','RST · window 1024','open','This example uses a stack where a positive reset window correlates with an open port. Verify with a connection test.'],['ACK','RST · window 0','closed','A zero window maps to closed here. On some stacks every reset carries a zero window.'],muted('ACK')],
- odd('No flags'),odd('FIN'),odd('FIN, PSH, URG'),odd('FIN, ACK'),
- [['INIT','INIT ACK','open','A listening SCTP endpoint responds to INIT. The association has not been completed.'],['INIT','ABORT','closed','The destination refused the SCTP association.'],muted('INIT')],
- [['COOKIE ECHO','No reply','open|filtered','The service silently discarded the unexpected cookie. A filter could produce the same trace.'],['COOKIE ECHO','ABORT','closed','An SCTP ABORT indicates a closed port in this exchange.'],['COOKIE ECHO','No reply','open|filtered','Silence alone does not establish that a service is listening.']],
- odd('FIN, PSH'));
+ portResults.push([ack,ack,['ACK','No reply','filtered','This probe elicited no usable reply after retries. A policy may be blocking the exchange.']]);
 }
 addMethods();
 function methodControls(i,r){
- return `<label class="methodPicker"><span>Scan method</span><span class="selectHolder"><select id="methodSelect" aria-label="Scan method">${methods.slice(0,12).map(([flag,title],k)=>`<option value="${k}" ${i===k?'selected':''}>${title} · ${flag}</option>`).join('')}</select>${ic('down',18)}</span></label>
+ return `<label class="methodPicker"><span>Scan method</span><span class="selectHolder"><select id="methodSelect" aria-label="Scan method">${methods.slice(0,portResults.length).map(([flag,title],k)=>`<option value="${k}" ${i===k?'selected':''}>${title} · ${flag}</option>`).join('')}</select>${ic('down',18)}</span></label>
  <div class="targetMode"><span>Lab condition</span>${segmented(['Listening','Closed','Silent'],r,'Response')}</div>`
 }
 function methodProbe(i){
- const sctp=[9,10].includes(i);
- const port=sctp?2905:i===2?53:80;
- const flag=i===11?'-sF --scanflags FINPSH':methods[i][0];
- return [(i===1?'':'sudo ')+'nmap '+flag+' -p '+port+' 10.200.6.20',(sctp?'SCTP':i===2?'UDP':'TCP')+' '+port]
+ const port=i===2?53:80;
+ return [(i===1?'':'sudo ')+'nmap '+methods[i][0]+' -p '+port+' 10.200.6.20',(i===2?'UDP':'TCP')+' '+port]
 }
-function setMethod(i,play=false){
- stop();labIndex=i;scenario=0;frame=0;drawLab();
- if(play){startLab(true);$('#runLab').focus({preventScroll:true})}
- else $('#methodSelect').focus({preventScroll:true})
+function setMethod(i){
+ if(!Number.isInteger(i)||i<0||i>=portResults.length)return;
+ stop();labIndex=i;scenario=0;frame=0;drawLab();$('#methodSelect').focus({preventScroll:true})
 }
 document.addEventListener('change',event=>{if(event.target.id==='methodSelect')setMethod(Number(event.target.value))});
 
 
-const signatures=[
- ['SSH greeting','TCP 80 · wait for the server','SSH-2.0-OpenSSH_9.6p1','SSH','OpenSSH','9.6p1','The prefix identifies SSH. The 2.0 describes the wire protocol. A simplified pattern OpenSSH_([0-9.]+p[0-9]+) captures 9.6p1 as the software release. The usual label for port 80 would have missed it.'],
- ['HTTP request','TCP 8080 · GET / HTTP/1.0','HTTP/1.1 200 OK\nServer: nginx/1.24.0','HTTP','nginx','1.24.0','The status line supports HTTP. A separate header supplies the product and release. A proxy could have supplied that header.'],
- ['TLS tunnel','TCP 8443 · TLS handshake, then GET /','TLS established\nHTTP/1.1 200 OK','HTTP over TLS','Unknown','Unknown','With TLS support, Nmap can establish an encrypted session and repeat service probes inside it. A successful TLS handshake alone would not identify the inner application.'],
- ['UDP query','UDP 53 · DNS query','Matching transaction ID · response · NOERROR','DNS','Unknown','Unknown','A syntactically valid DNS reply confirms the UDP listener. The response provides no vendor string. An earlier silent probe could only show open|filtered.'],
- ['Unknown reply','TCP 9000 · data received','LAB/4 READY','Unrecognized','Unknown','Unknown','A response without a known signature may produce a service fingerprint. Preserve the bytes. The 4 might refer to a protocol revision or something else entirely.']
-];
-function serviceSample(n=0){
- const [,probe,reply,service,product,version,note]=signatures[n];
- return `<pre class="sample">${esc(probe)}\n\n${esc(reply)}</pre><div class="fieldline">${[['Protocol',service],['Product',product],['Release',version]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div><p class="caption">${note}</p>`
-}
-function versionGuide(){return `<section class="chapterBlock" id="signatures" tabindex="-1"><div class="eyebrow">Service probes</div><h2>How a reply becomes a version string</h2>
-<ol class="readSteps"><li><b>Choose candidate ports.</b> Nmap starts from port-scan results, including eligible open and open|filtered endpoints. A conventional port assignment suggests which probe to try first.</li>
-<li><b>Listen before sending application data.</b> For TCP, Nmap connects and waits briefly for a greeting. This is the version engine’s NULL probe. It is different from a TCP NULL port scan, which sends a segment with no flags.</li>
-<li><b>Ask a protocol-specific question.</b> If the greeting is insufficient, Nmap tries likely requests for the port, then other eligible probes according to their rarity and the selected intensity. UDP starts with a datagram. Some probes contain binary messages.</li>
-<li><b>Compare replies with signatures.</b> The <code>nmap-service-probes</code> file associates requests with regular expressions. A <code>softmatch</code> narrows later probes to a likely protocol. A definitive <code>match</code> can end the search even if the product version remains unknown. Fallback rules let a probe reuse another probe’s patterns.</li></ol>
-<h3>Decode a service response</h3><p>Select a simulated exchange. Decide which fields you can support from the returned bytes.</p>
-<div class="labbox">${chipSet('Signature',signatures.map(s=>s[0]))}<div id="signatureDemo" aria-live="polite">${serviceSample()}</div></div>
-<p>For example, a broad pattern might recognize HTTP from a status line. A more specific pattern can capture the product and release from a Server header. If the header is absent, record HTTP and leave unsupported fields unknown. A match can also supply a standardized Common Platform Enumeration (CPE) name.</p>
-<p>To inspect the process on a lab host, use <code>nmap -sV --version-trace -p 80 10.200.6.17</code>. Look for the probe name, the returned bytes and the match. The example above simplifies the trace for readability.</p></section>`}
-const evidence=[
- ['TCP option order',4,'MSS, SACK, TS, WS','MSS, SACK, TS, WS','MSS, WS, SACK'],
- ['Initial window',3,'64240','64240','65535'],
- ['Estimated initial TTL',2,'64','64','64'],
- ['Closed-port reset',1,'RST + ACK','RST','RST + ACK']
-];
-function scoreSample(n=0){
- const rows=n===2?evidence.slice(2,3):n===1?evidence.slice(0,3):evidence;
- const total=rows.reduce((s,r)=>s+r[1],0);
- const scores=[3,4].map(j=>rows.reduce((s,r)=>s+(r[2]===r[j]?r[1]:0),0));
- return `<div class="studyTable"><table><thead><tr><th>Test</th><th>Observed</th><th>Profile A</th><th>Profile B</th></tr></thead><tbody>${rows.map(([t,w,v,a,b])=>`<tr><td>${t}<small> · ${w} pt</small></td><td>${v}</td><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table></div>${scores.map((s,i)=>`<div class="between"><b>Profile ${'AB'[i]}</b><strong>${s} / ${total} points · ${Math.round(s/total*100)}%</strong></div><div class="track"><i style="width:${100*s/total}%"></i></div>`).join('')}<p class="caption">${['Profile A matches the first three tests. The reset differs, so it earns 9 of 10 points. Profile B earns only the TTL and reset points.','Removing the conflicting reset raises A to 100% despite having less evidence. A perfect score on fewer tests does not guarantee a better identification.','Both profiles match the TTL. Each gets full marks on the only comparable feature. The two systems cannot be distinguished here.'][n]}</p>`
-}
-function osGuide(){return `<section class="chapterBlock" id="fingerprints" tabindex="-1"><div class="eyebrow">IPv4 fingerprinting</div><h2>How Nmap builds a fingerprint</h2>
-<p>Imagine that two machines both run OpenSSH. They can send identical application greetings while their kernels build very different TCP replies. Nmap varies the input packets and compares the resulting behavior across tests.</p>
-<ol class="readSteps"><li><b>Sample a listening TCP port.</b> Six SYN probes with different options and windows are sent about 100 ms apart. Nmap examines sequence-number changes, IP identification values and timestamps (<code>SEQ</code>), option ordering (<code>OPS</code>) and initial window sizes (<code>WIN</code>). A reply may advertise maximum segment size (MSS), selective acknowledgments (SACK), timestamps (TS) and window scaling (WS) in a distinctive order.</li>
-<li><b>Compare reactions to other segments.</b> The ECN test examines congestion signaling. Tests T1–T7 record responses to different TCP probes against open and closed ports. Does a reset acknowledge the probe? Which flags and window values appear? Missing replies can themselves matter.</li>
-<li><b>Compare ICMP and UDP behavior.</b> Two different echo requests form the IE test. Nmap compares reply codes and the Don’t Fragment bit. The U1 test sends UDP to a closed port, then examines the length and contents of the original packet quoted in the ICMP error.</li></ol>
-<h3>Read a fingerprint fragment</h3><pre class="sample">T1(R=Y%DF=Y%T=40%F=AS)\nT2(R=N)</pre>
-<p>In this shortened example, T1 elicited a reply with Don’t Fragment set and ACK and SYN flags. The hexadecimal value <code>40</code> represents 64 in decimal. For instance, an observed TTL of 62 with two forwarding hops on the return path is consistent with a starting value of 64. T2 drew no response. There is no T2 window size to compare.</p></section>
-<section class="chapterBlock" id="matching" tabindex="-1"><h2>Which reference profile fits?</h2><p>For IPv4, Nmap compares available tests against reference entries in <code>nmap-os-db</code>. Depending on the field, a reference may accept an exact value, a range or several alternatives. Divide the points earned by the possible points for comparable tests.</p>
-<p>This exercise uses two fictional profiles and simplified weights. Remove observations and watch the denominator change. The percentages describe agreement on these fields, not the probability of a particular OS.</p>
-<div class="labbox">${chipSet('Fingerprint evidence',['All four tests','Omit reset','TTL only'])}<div id="scoreDemo" aria-live="polite">${scoreSample()}</div></div>
-<p>A missing field and a recorded <code>R=N</code> are different. Nmap can compare an explicit lack of response when the reference includes that test. Here “Omit reset” removes the entire observation.</p>
-<p><strong>IPv6 uses a different model.</strong> Nmap represents measured features numerically and uses a trained logistic regression classifier. Very similar candidate scores or unfamiliar observations can leave the OS unresolved.</p></section>`}
-pickers.Signature=['signatureDemo',serviceSample];
-pickers['Fingerprint evidence']=['scoreDemo',scoreSample];
-const contentsMap={2:[['arp','ARP'],['icmp','ICMP'],['tcp','TCP handshake'],['lab','Discovery lab']],4:[['lab','Scan simulator'],['methods','All methods'],['states','Port states'],['tcp','TCP handshake',2]],5:[['lab','Service lab'],['signatures','Probe matching'],['intensity','Intensity']],6:[['lab','OS lab'],['fingerprints','Probe families'],['matching','Match scores']]};
-function topicNav(i){return contentsMap[i]?`<nav class="topicNav" aria-label="Chapter topics">${contentsMap[i].map(([id,title,n=i])=>`<a href="#${lessons[n].slug}/${id}">${title}</a>`).join('')}</nav>`:''}
-function addedReading(i){return i===2?arpIntro()+icmpIntro()+tcpIntro():i===4?methodGuide():i===5?versionGuide():i===6?osGuide():''}
+const contentsMap={4:[['lab','Scan simulator'],['states','Port states'],['timing','Timing and load']]};
+function topicNav(i){return contentsMap[i]?`<nav class="topicNav" aria-label="Chapter topics">${contentsMap[i].map(([id,title])=>`<a href="#${lessons[i].slug}/${id}">${title}</a>`).join('')}</nav>`:''}
 function topicJump(){
  const id=location.hash.split('/')[1];if(!id)return;
  const block=document.getElementById(id);
  if(block&&main.contains(block)){block.scrollIntoView({block:'start'});block.focus({preventScroll:true})}
 }
-const referenceLinks={
- 2:[['https://www.rfc-editor.org/rfc/rfc826.html','ARP · RFC 826'],['https://www.iana.org/assignments/icmp-parameters/','ICMPv4 types and codes'],['https://www.iana.org/assignments/icmpv6-parameters/','ICMPv6 types'],['https://www.rfc-editor.org/rfc/rfc9293.html','TCP · RFC 9293']],
- 5:[['vscan-technique','Probe sequence'],['vscan-fileformat','Signature format']],
- 6:[['osdetect-methods','Fingerprint tests'],['osdetect-fingerprint-format','Fingerprint fields'],['osdetect-guess','Matching algorithms']]
-};
-for(const [i,extra] of Object.entries(referenceLinks))lessons[i].extra=extra;
 lessons[5].flags.push(['--version-trace','Show probe and matching activity during version detection.']);
-const studyIndex={2:[['arp',arpIntro()],['icmp',icmpIntro()],['tcp',tcpIntro()]],4:[['methods',methodGuide()]],5:[['signatures',versionGuide()+signatures.flat().join(' ')]],6:[['fingerprints',osGuide()]]};
-
+const studyIndex={4:[['timing',lessons[4].sections.find(s=>s[0]==='Control timing and load').flat(Infinity).join(' ')]]};
 
 // chapter, prompt, options, correct index, explanation
 const questions=[
@@ -723,7 +523,7 @@ const questions=[
 [2,'Which local IPv4 discovery method uses a broadcast to ask for a MAC address?',["ICMP", "TCP", "ARP", "UDP"],2,'ARP requests stay on the local link. For destinations on other subnets, the scanner uses a gateway.'],
 [3,'Which reverse-DNS question corresponds to 10.200.6.15?',["PTR 15.6.10.200.in-addr.arpa", "PTR 15.6.200.10.in-addr.arpa", "PTR 10.200.6.15.in-addr.arpa", "PTR 6.15.200.10.in-addr.arpa"],1,'IPv4 reverse DNS reverses the four octets and uses the in-addr.arpa zone.'],
 [3,'You want names for all targets, including those that ignored discovery. Which flag fits?',["-n", "-Pn", "-sn", "-R"],3,'The -R option asks for reverse resolution of all targets. A name can still be missing.'],
-[4,'Which scan is most consistent with this successful exchange on an open port?',["TCP SYN (-sS)", "TCP connect (-sT)", "TCP FIN (-sF)", "TCP ACK (-sA)"],0,'The scanner resets the exchange before a final handshake ACK. A connect scan completes the three-way handshake.','Scanner  →  SYN      →  Target\nScanner  ←  SYN/ACK  ←  Target\nScanner  →  RST      →  Target'],
+[4,'Which scan is most consistent with this successful exchange on an open port?',["TCP SYN (-sS)", "TCP connect (-sT)", "UDP (-sU)", "TCP ACK (-sA)"],0,'The scanner resets the exchange before a final handshake ACK. A connect scan completes the three-way handshake.','Scanner  →  SYN      →  Target\nScanner  ←  SYN/ACK  ←  Target\nScanner  →  RST      →  Target'],
 [4,'A UDP scan receives no response after retries. Which state accounts for both a quiet service and a dropped probe?',["closed|filtered", "unfiltered", "open|filtered", "filtered"],2,'There is no positive UDP response and no conclusive ICMP error. Either explanation fits.'],
 [5,'Which observation best supports identifying SSH on TCP port 80?',["A service label of HTTP", "An SSH-2.0 greeting", "A PTR name of ssh01", "A TCP SYN/ACK reply"],1,'A protocol greeting identifies what is speaking on the port. Port assignments and DNS names can mislead.'],
 [5,'A banner names an old product release. What should a pentester do before claiming a vulnerability?',["Check the default port mapping.", "Check the fingerprint of the OS.", "Check the reverse DNS hostname.", "Check the build and patch level."],3,'Banners may be customized, and security fixes can be backported to older releases.'],
@@ -735,9 +535,9 @@ const questions=[
 [8,'The scope permits reading only the title of a lab HTTP page. Which is the narrowest suitable selection?',["-p 80 --script http-headers", "-p 80 --script http-methods", "-p 80 --script http-title", "-p 80 --script http-server-header"],2,'The named script and port directly address the question. Broader script sets may perform unrelated checks.'],
 [2, "A remote server is reached through a router. Whose MAC address does the client need for its first Ethernet frame?", ["The local gateway’s", "The remote server’s", "The remote gateway’s", "The local resolver’s"], 0, "Routing selects a local next hop. ARP resolves that neighbor’s link-layer address."],
 [2, "A UDP probe receives ICMPv4 type 3, code 3 from the target. What was unreachable?", ["The IP network", "The IP protocol", "The target host", "The target port"], 3, "Type 3 identifies an unreachable destination. Code 3 specifies the transport port."],
-[2, "The server sends SYN/ACK with SEQ 7000 and ACK 1001. Which acknowledgment should the client send next if there is no payload?", ["ACK 1001", "ACK 7001", "ACK 7000", "ACK 1000"], 1, "The server’s SYN uses one sequence number. The next expected server byte is 7001."],
+[2, "An ICMPv4 echo request uses type 8. Which type identifies its Echo Reply?", ["Type 3", "Type 0", "Type 11", "Type 8"], 1, "An ICMPv4 Echo Reply uses type 0. Receiving it provides evidence of a responsive host."],
 [4, "A TCP ACK scan receives a reset. Which state does Nmap assign?", ["filtered", "open|filtered", "unfiltered", "closed|filtered"], 2, "Both listening and closed ports can reset an unexpected ACK. The reply establishes reachability for this probe."],
-[5, "What does the version engine do after a softmatch for HTTP?", ["Focus on HTTP-compatible probes.", "End with a precise product match.", "Start a TCP window comparison.", "Retry every available UDP probe."], 0, "A softmatch identifies a likely protocol and narrows the remaining service probes."],
+[5, "An HTTP status line identifies the protocol, but no product header is present. Which observation is justified?", ["HTTP, with unknown version.", "HTTPS, with verified certificate.", "nginx, with known release.", "Apache, with known release."], 0, "The status line supports HTTP detection, but does not supply the server product or release."],
 [6, "Two reference profiles agree with the only feature observed, an estimated initial TTL of 64. What does that evidence support?", ["Profile A is a closer fit.", "Profile B is a closer fit.", "Both profiles are excluded.", "Both profiles remain possible."], 3, "Both candidates match the only available test. Additional independent features are necessary."]
 ];
 let quiz=null,choice=-1;
@@ -776,7 +576,7 @@ function quizClick(b){
  if(a==='retry'){quiz=initialQuiz(quiz.ids.filter((id,i)=>quiz.answers[i]!==questions[id][3]));choice=-1}
  if(a==='check'&&choice>=0&&quiz.pos===quiz.answers.length)quiz.answers.push(choice);
  if(a==='next'){choice=-1;if(quiz.pos===quiz.ids.length-1)quiz.done=true;else quiz.pos++}
- save('quiz',quiz);paintQuestion();renderNav();
+ save('quiz-v3',quiz);paintQuestion();renderNav();
  if(a==='check'){$('.feedback').scrollIntoView({block:'nearest'});$('[data-quiz="next"]').focus({preventScroll:true})}else{$('#questions').scrollIntoView({block:'start'});$('[data-opt], [data-quiz]',$('#questions'))?.focus({preventScroll:true})}
 }
 
@@ -785,7 +585,7 @@ let canSave=true;
 function save(key,data){try{localStorage.setItem(prefix+key,JSON.stringify(data))}catch{canSave=false}}
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(prefix+key))??fallback}catch{canSave=false;return fallback}}
 let completed=load('completed',[]),current=0,toastTimer;
-quiz=load('quiz',null);
+quiz=load('quiz-v3',null);
 if(!Array.isArray(completed))completed=[];
 let motionOff=load('motionOff',matchMedia('(prefers-reduced-motion: reduce)').matches);
 const motion=()=>!motionOff;
@@ -811,9 +611,8 @@ function renderLesson(l){
  <div class="artwrap">${$('#art').innerHTML}</div><button class="animtoggle iconbtn" title="Toggle background animation" aria-label="Pause background animation" id="anim"></button></div>
  <div class="reading">${topicNav(current)}
  <section class="opening"><div class="textpart"><h2>${l.heading}</h2><p>${l.intro}</p><p>${l.more}</p></div><div class="example">${terminal(l)}</div></section>
- ${current===2?addedReading(current):""}${labHtml()}${current!==2?addedReading(current):""}
- <div class="readingbody">${l.sections.map(([title,...contents])=>`<section id="${title==='Six possible port states'?'states':title==='Select an intensity'?'intensity':'reading-'+l.sections.findIndex(a=>a[0]===title)}" tabindex="-1"><h2>${title}</h2>${contents.map(p=>typeof p==='string'?'<p>'+p+'</p>':'<dl>'+p.map(([dt,dd])=>'<div><dt>'+dt+'</dt><dd>'+dd+'</dd></div>').join('')+'</dl>').join('')}</section>`).join('')}</div>
- <section class="exercise"><div class="eyebrow">${ic('light',18)} Try it yourself</div><h3>${l.task}</h3><details><summary>Show explanation ${ic('down',17)}</summary><p>${l.answer}</p></details></section>
+ ${labHtml()}
+ <div class="readingbody">${l.sections.map(([title,...contents])=>`<section id="${title==='Six possible port states'?'states':title==='Control timing and load'?'timing':'reading-'+l.sections.findIndex(a=>a[0]===title)}" tabindex="-1"><h2>${title}</h2>${contents.map(p=>typeof p==='string'?'<p>'+p+'</p>':'<dl>'+p.map(([dt,dd])=>'<div><dt>'+dt+'</dt><dd>'+dd+'</dd></div>').join('')+'</dl>').join('')}</section>`).join('')}</div>
  <div class="source"><div>${ic('notebook',17)}Further reading</div>${refs.map(([url,label])=>`<a target="_blank" rel="noopener noreferrer" href="${doclink(url)}">${label}</a>`).join('')}</div>
  <div class="finish"><button id="complete" aria-pressed="${finished}" class="${finished?'secondary green':'primary'}">${ic('circlecheck',19)}${finished?'Chapter completed':'Mark as complete'}</button><a class="secondary" href="#${lessons[current+1]?.slug||'knowledge-check'}">${current===8?'Take the Knowledge Check':'Next chapter · '+lessons[current+1].title}</a></div>
  <footer>${ic('shield',18)}<span>These examples are simulated. Run commands only on systems you have explicit permission to test.</span></footer></div>`;
@@ -848,7 +647,7 @@ function openTool(ref=false){
  const list=l.flags.filter(f=>has(f.join(' '))||has(l.title));
  if(list.length)html+=`<div class="refgroup"><a href="#${l.slug}">${ic(l.icon,17)}${l.title}</a>${list.map(([f,text])=>`<div><code>${esc(f)}</code><span>${esc(text)}</span>${copyButton(f)}</div>`).join('')}</div>`
  }else{
- const bodies=[[l.heading,l.intro,l.more,l.cmd,l.task,l.answer],...l.sections,...l.flags].map(a=>a.flat(Infinity).join(' ').replace(/<[^>]*>/g,''));
+ const bodies=[[l.heading,l.intro,l.more,l.cmd,l.out,l.lab,l.hint],...l.sections,...l.flags].map(a=>a.flat(Infinity).join(' ').replace(/<[^>]*>/g,''));
  const target=q&&studyIndex[i]?.find(([,s])=>has(s.replace(/<[^>]*>/g,' ')));
  const match=target?target[1].replace(/<[^>]*>/g,' ').replace(/ +/g,' '):bodies.find(has);
  if(has(l.title+' '+l.lead)||match){
@@ -856,7 +655,7 @@ function openTool(ref=false){
  html+=`<a class="hit" href="#${l.slug}${target?"/"+target[0]:""}">${ic(l.icon,21)}<span><b>${l.title}</b><small>${pos?'…':''}${esc(snippet.slice(pos,pos+120))}${snippet.length>pos+120?'…':''}</small></span></a>`
  }
  }});
- if(!ref&&has('Knowledge Check quiz assessment'))html+='<a class="hit" href="#knowledge-check">'+ic('quiz',21)+'<span><b>Knowledge Check</b><small>18 questions covering all nine chapters</small></span></a>';
+ if(!ref&&has('Knowledge Check quiz assessment'))html+='<a class="hit" href="#knowledge-check">'+ic('quiz',21)+'<span><b>Knowledge Check</b><small>' + questions.length + ' questions covering all nine chapters</small></span></a>';
  $('#results').innerHTML=html||'<p class="empty">No matches found. Try “UDP”, “version” or “-sn”.</p>';$('#results').scrollTop=0
  };
  show();$('#query').oninput=show;
@@ -874,9 +673,6 @@ document.addEventListener('click',e=>{
  if(e.target===$('.overlay'))closeNav();
  if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}
  const btn=e.target.closest('button');if(!btn||btn.disabled)return;
- if(btn.dataset.picker){selectExample(btn);return}
- if(btn.dataset.showMethod!==undefined){setMethod(Number(btn.dataset.showMethod),true);return}
- if(btn.id==='typeToggle'){const open=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',open);$$('[data-extra-type]').forEach(row=>row.hidden=!open);btn.innerHTML=(open?'Show fewer messages':'Show 11 more messages')+ic('down',16);if(!open)$('#icmpDemo').scrollIntoView({block:'center'});return}
  if(btn.dataset.copy!==undefined){copy(btn.dataset.copy,btn);return}
  if(btn.dataset.quiz||btn.dataset.opt!==undefined){quizClick(btn);return}
  if(btn.dataset.lab!==undefined||btn.dataset.step!==undefined){labClick(btn);return}
